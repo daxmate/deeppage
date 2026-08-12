@@ -23,6 +23,7 @@
                 "lib/marked.umd.min.js",
                 "js/i18n.js",
                 "js/utils.js",
+                "js/site-filter.js",
                 "lib/sweetalert2.all.min.js",
                 "js/toast.js",
                 "js/icons.js",
@@ -88,5 +89,5 @@
         "tabs",
         "windows"
     ],
-    "version": "1.18.6"
+    "version": "1.19.0"
 }

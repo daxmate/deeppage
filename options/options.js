@@ -286,6 +286,7 @@ function loadSavedData() {
       "stopSequences",
       "reasoningLevel",
       "customSystemPrompt",
+      "blockedSites",
     ],
     (result) => {
       // Init provider select
@@ -371,9 +372,60 @@ function loadSavedData() {
         actions = defaults.map((a) => ({ ...a }));
       }
       render();
+
+      // 站点黑名单（域名过滤）
+      if (blockedSitesInput && result.blockedSites) {
+        blockedSitesInput.value = result.blockedSites.join("\n");
+      }
     }
   );
 }
+
+// ---- 站点黑名单（域名过滤） ----
+const blockedSitesInput = document.getElementById("blocked-sites-input");
+const blockedSitesError = document.getElementById("blocked-sites-error");
+const siteFilter = window.__dpSiteFilter || {};
+
+function saveBlockedSites() {
+  const { errors } = siteFilter.parseSiteRules(blockedSitesInput.value);
+  if (errors.length) {
+    // 阻止保存：列出所有无效行号 + 首条错误原因
+    const lines = [...new Set(errors.map((e) => e.line))].join(", ");
+    const reason =
+      errors[0].code === "invalid-host"
+        ? t("siteAccessErrHost") || ""
+        : t("siteAccessErrPort") || "";
+    const msg = (t("siteAccessInvalid") || "Invalid rule at line $1").replace("$1", lines);
+    blockedSitesError.textContent = reason ? `${msg}：${reason}` : msg;
+    blockedSitesError.hidden = false;
+    toastError(reason ? `${msg}：${reason}` : msg);
+    return false;
+  }
+  blockedSitesError.hidden = true;
+  const lines = blockedSitesInput.value.split("\n").map((l) => l.trim());
+  chrome.storage.sync.set({ blockedSites: lines }, () => {
+    toastSuccess(t("savedSuccess") || "✅ Saved");
+  });
+  return true;
+}
+
+// 失焦时校验 + 保存（与 options 页其他设置一致的 autoSave 风格）
+blockedSitesInput.addEventListener("change", saveBlockedSites);
+
+// 「禁用所有本地地址」：追加（去重）并保存
+const blockLocalBtn = document.getElementById("block-local-btn");
+blockLocalBtn.addEventListener("click", () => {
+  const localRules = (siteFilter.LOCAL_ADDRESS_RULES || []).slice();
+  const existing = blockedSitesInput.value
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+  for (const rule of localRules) {
+    if (!existing.includes(rule)) existing.push(rule);
+  }
+  blockedSitesInput.value = existing.join("\n");
+  saveBlockedSites();
+});
 
 // ---- Provider 切换 ----
 document.getElementById("apiProvider").addEventListener("change", (e) => {

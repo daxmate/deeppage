@@ -1,4 +1,22 @@
 {
+  "aboutAuthor": {
+    "message": "作者"
+  },
+  "aboutEasterEggText": {
+    "message": "イースターエッグを見つけましたね！この拡張機能は元々 🐘 が自分用に作ったものです — ブラウジング中にいつでも DeepSeek と雑談、どんどん手放せなくなります。"
+  },
+  "aboutEasterEggTitle": {
+    "message": "🐘 イースターエッグ！"
+  },
+  "aboutHomepage": {
+    "message": "ホームページ"
+  },
+  "aboutTagline": {
+    "message": "自分用に作ったウェブページ向け AI アシスタント。あなたにもどうぞ。"
+  },
+  "aboutVersion": {
+    "message": "バージョン"
+  },
   "addButton": {
     "message": "＋ ボタンを追加"
   },
@@ -52,6 +70,9 @@
   },
   "backToChat": {
     "message": "戻る"
+  },
+  "blockLocalBtn": {
+    "message": "すべてのローカルアドレスをブロック"
   },
   "buttonLabel": {
     "message": "ボタンラベル"
@@ -116,6 +137,9 @@
   "exportButton": {
     "message": "会話をエクスポート"
   },
+  "exportDocTitle": {
+    "message": "DeepPage 会話エクスポート"
+  },
   "exportDownload": {
     "message": ".md ファイルをダウンロード"
   },
@@ -128,6 +152,9 @@
   "exportMarkdownSuccess": {
     "message": "Markdown をダウンロードしました"
   },
+  "exportPageLabel": {
+    "message": "ページ"
+  },
   "exportPdf": {
     "message": "PDF をダウンロード"
   },
@@ -137,8 +164,17 @@
   "exportPdfSuccess": {
     "message": "PDF を書き出しました"
   },
+  "exportRoleAssistant": {
+    "message": "アシスタント"
+  },
+  "exportRoleUser": {
+    "message": "ユーザー"
+  },
   "exportText": {
     "message": "プレーンテキストをコピー"
+  },
+  "exportTimeLabel": {
+    "message": "エクスポート日時"
   },
   "exportWord": {
     "message": "Word をダウンロード"
@@ -148,21 +184,6 @@
   },
   "exportWordSuccess": {
     "message": "Word 文書を書き出しました"
-  },
-  "exportDocTitle": {
-    "message": "DeepPage 会話エクスポート"
-  },
-  "exportPageLabel": {
-    "message": "ページ"
-  },
-  "exportTimeLabel": {
-    "message": "エクスポート日時"
-  },
-  "exportRoleUser": {
-    "message": "ユーザー"
-  },
-  "exportRoleAssistant": {
-    "message": "アシスタント"
   },
   "extDesc": {
     "message": "ウェブ閲覧中にDeepSeekと会話 — 要約、要点抽出、翻訳、自由な質問"
@@ -202,6 +223,9 @@
   },
   "groupParameters": {
     "message": "リクエストパラメータ"
+  },
+  "groupSiteAccess": {
+    "message": "サイトアクセス"
   },
   "groupTheme": {
     "message": "テーマ"
@@ -320,6 +344,9 @@
   "savedSuccess": {
     "message": "保存しました"
   },
+  "sectionAbout": {
+    "message": "情報"
+  },
   "sectionApi": {
     "message": "API"
   },
@@ -344,6 +371,24 @@
   "selectModelPlaceholder": {
     "message": "-- モデルを選択または入力 --"
   },
+  "siteAccessDesc": {
+    "message": "DeepPage はこれらのサイトには表示されません。"
+  },
+  "siteAccessErrHost": {
+    "message": "無効なホスト名"
+  },
+  "siteAccessErrPort": {
+    "message": "無効なポート"
+  },
+  "siteAccessHint": {
+    "message": "1 行に 1 ルール。ドメイン、*. ワイルドカードサブドメイン、:ポート、ポート範囲に対応。# で始まる行はコメント。例：localhost / *.example.com / localhost:3000-3999"
+  },
+  "siteAccessInvalid": {
+    "message": "$1 行目のルールが無効です"
+  },
+  "siteAccessLabel": {
+    "message": "ブロック済みサイト"
+  },
   "stopSeqDesc": {
     "message": "カンマ区切り。これらのシーケンスで生成を停止"
   },
@@ -365,6 +410,9 @@
   "systemPromptPlaceholder": {
     "message": "例：ステップバイステップで考え、日本語で回答してください"
   },
+  "tabAbout": {
+    "message": "情報"
+  },
   "tabApi": {
     "message": "API"
   },
@@ -373,6 +421,9 @@
   },
   "tabQuick": {
     "message": "クイック操作"
+  },
+  "tabSiteAccess": {
+    "message": "サイトアクセス"
   },
   "temperatureDesc": {
     "message": "出力のランダム性を制御。高いほど創造的"
@@ -398,14 +449,14 @@
   "testApiSuccess": {
     "message": "接続成功"
   },
+  "thinkingFollowGlobal": {
+    "message": "グローバル設定に従う"
+  },
   "thinkingLabel": {
     "message": "思考過程"
   },
   "thinkingModeLabel": {
     "message": "思考モード"
-  },
-  "thinkingFollowGlobal": {
-    "message": "グローバル設定に従う"
   },
   "thinkingOff": {
     "message": "思考をオフにする"
@@ -416,31 +467,7 @@
   "topPDesc": {
     "message": "核サンプリングの閾値。温度と補完関係"
   },
-  "tabAbout": {
-    "message": "情報"
-  },
-  "aboutTagline": {
-    "message": "自分用に作ったウェブページ向け AI アシスタント。あなたにもどうぞ。"
-  },
-  "aboutAuthor": {
-    "message": "作者"
-  },
-  "aboutVersion": {
-    "message": "バージョン"
-  },
-  "aboutHomepage": {
-    "message": "ホームページ"
-  },
-  "aboutEasterEggTitle": {
-    "message": "🐘 イースターエッグ！"
-  },
-  "aboutEasterEggText": {
-    "message": "イースターエッグを見つけましたね！この拡張機能は元々 🐘 が自分用に作ったものです — ブラウジング中にいつでも DeepSeek と雑談、どんどん手放せなくなります。"
-  },
   "welcomeMessage": {
     "message": "👋 こんにちは、DeepPage です。ページ上の文字を選択するか、そのまま質問してください。"
-  },
-  "sectionAbout": {
-    "message": "情報"
   }
 }

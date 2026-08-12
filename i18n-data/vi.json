@@ -1,4 +1,22 @@
 {
+  "aboutAuthor": {
+    "message": "Tác giả"
+  },
+  "aboutEasterEggText": {
+    "message": "Bạn đã tìm thấy quả trứng! Tiện ích này ban đầu được 🐘 viết cho riêng mình — trò chuyện với DeepSeek khi lướt web, dùng là ghiền."
+  },
+  "aboutEasterEggTitle": {
+    "message": "🐘 Easter egg!"
+  },
+  "aboutHomepage": {
+    "message": "Trang chủ"
+  },
+  "aboutTagline": {
+    "message": "Trợ lý AI cho trang web tôi viết cho chính mình — giờ chia sẻ với bạn."
+  },
+  "aboutVersion": {
+    "message": "Phiên bản"
+  },
   "addButton": {
     "message": "＋ Thêm nút"
   },
@@ -52,6 +70,9 @@
   },
   "backToChat": {
     "message": "Quay lại"
+  },
+  "blockLocalBtn": {
+    "message": "Chặn tất cả địa chỉ cục bộ"
   },
   "buttonLabel": {
     "message": "Nhãn nút"
@@ -116,6 +137,9 @@
   "exportButton": {
     "message": "Xuất"
   },
+  "exportDocTitle": {
+    "message": "Xuất hội thoại DeepPage"
+  },
   "exportDownload": {
     "message": "Tải xuống .md"
   },
@@ -128,6 +152,9 @@
   "exportMarkdownSuccess": {
     "message": "Đã tải Markdown"
   },
+  "exportPageLabel": {
+    "message": "Trang"
+  },
   "exportPdf": {
     "message": "Tải xuống PDF"
   },
@@ -137,8 +164,17 @@
   "exportPdfSuccess": {
     "message": "Đã xuất PDF"
   },
+  "exportRoleAssistant": {
+    "message": "Trợ lý"
+  },
+  "exportRoleUser": {
+    "message": "Người dùng"
+  },
   "exportText": {
     "message": "Sao chép văn bản"
+  },
+  "exportTimeLabel": {
+    "message": "Xuất lúc"
   },
   "exportWord": {
     "message": "Tải xuống Word"
@@ -148,21 +184,6 @@
   },
   "exportWordSuccess": {
     "message": "Đã xuất tài liệu Word"
-  },
-  "exportDocTitle": {
-    "message": "Xuất hội thoại DeepPage"
-  },
-  "exportPageLabel": {
-    "message": "Trang"
-  },
-  "exportTimeLabel": {
-    "message": "Xuất lúc"
-  },
-  "exportRoleUser": {
-    "message": "Người dùng"
-  },
-  "exportRoleAssistant": {
-    "message": "Trợ lý"
   },
   "extDesc": {
     "message": "Trò chuyện với DeepSeek trong khi duyệt web — tóm tắt, rút gọn ý chính, dịch thuật, hỏi đáp"
@@ -202,6 +223,9 @@
   },
   "groupParameters": {
     "message": "THAM SỐ"
+  },
+  "groupSiteAccess": {
+    "message": "TRUY CẬP TRANG WEB"
   },
   "groupTheme": {
     "message": "GIAO DIỆN"
@@ -320,6 +344,9 @@
   "savedSuccess": {
     "message": "Đã lưu"
   },
+  "sectionAbout": {
+    "message": "Giới thiệu"
+  },
   "sectionApi": {
     "message": "API"
   },
@@ -344,6 +371,24 @@
   "selectModelPlaceholder": {
     "message": "-- chọn hoặc nhập tên mô hình --"
   },
+  "siteAccessDesc": {
+    "message": "DeepPage sẽ không xuất hiện trên các trang web này."
+  },
+  "siteAccessErrHost": {
+    "message": "Tên máy chủ không hợp lệ"
+  },
+  "siteAccessErrPort": {
+    "message": "Cổng không hợp lệ"
+  },
+  "siteAccessHint": {
+    "message": "Mỗi dòng một quy tắc. Hỗ trợ tên miền, tên miền phụ ký tự đại diện *., :cổng và dải cổng; dòng bắt đầu bằng # là chú thích. Ví dụ: localhost / *.example.com / localhost:3000-3999"
+  },
+  "siteAccessInvalid": {
+    "message": "Quy tắc không hợp lệ ở dòng $1"
+  },
+  "siteAccessLabel": {
+    "message": "Trang web bị chặn"
+  },
   "stopSeqDesc": {
     "message": "Phân cách bằng dấu phẩy. Dừng tạo khi gặp"
   },
@@ -365,6 +410,9 @@
   "systemPromptPlaceholder": {
     "message": "vd: Suy nghĩ từng bước, trả lời bằng tiếng Việt"
   },
+  "tabAbout": {
+    "message": "Giới thiệu"
+  },
   "tabApi": {
     "message": "API"
   },
@@ -373,6 +421,9 @@
   },
   "tabQuick": {
     "message": "Thao tác nhanh"
+  },
+  "tabSiteAccess": {
+    "message": "Truy cập trang web"
   },
   "temperatureDesc": {
     "message": "Kiểm soát tính ngẫu nhiên. Cao hơn = sáng tạo hơn"
@@ -398,14 +449,14 @@
   "testApiSuccess": {
     "message": "Kết nối thành công"
   },
+  "thinkingFollowGlobal": {
+    "message": "Theo cài đặt chung"
+  },
   "thinkingLabel": {
     "message": "Quá trình suy nghĩ"
   },
   "thinkingModeLabel": {
     "message": "Chế độ suy nghĩ"
-  },
-  "thinkingFollowGlobal": {
-    "message": "Theo cài đặt chung"
   },
   "thinkingOff": {
     "message": "Tắt suy nghĩ"
@@ -416,31 +467,7 @@
   "topPDesc": {
     "message": "Ngưỡng lấy mẫu hạt nhân, bổ sung cho nhiệt độ"
   },
-  "tabAbout": {
-    "message": "Giới thiệu"
-  },
-  "aboutTagline": {
-    "message": "Trợ lý AI cho trang web tôi viết cho chính mình — giờ chia sẻ với bạn."
-  },
-  "aboutAuthor": {
-    "message": "Tác giả"
-  },
-  "aboutVersion": {
-    "message": "Phiên bản"
-  },
-  "aboutHomepage": {
-    "message": "Trang chủ"
-  },
-  "aboutEasterEggTitle": {
-    "message": "🐘 Easter egg!"
-  },
-  "aboutEasterEggText": {
-    "message": "Bạn đã tìm thấy quả trứng! Tiện ích này ban đầu được 🐘 viết cho riêng mình — trò chuyện với DeepSeek khi lướt web, dùng là ghiền."
-  },
   "welcomeMessage": {
     "message": "👋 Xin chào, tôi là DeepPage. Chọn văn bản trên trang hoặc cứ hỏi tôi bất cứ điều gì."
-  },
-  "sectionAbout": {
-    "message": "Giới thiệu"
   }
 }

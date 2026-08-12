@@ -1,4 +1,22 @@
 {
+  "aboutAuthor": {
+    "message": "Автор"
+  },
+  "aboutEasterEggText": {
+    "message": "Вы нашли яйцо! Это расширение изначально создано 🐘 для личного использования — болтать с DeepSeek во время серфинга, быстро привыкаешь."
+  },
+  "aboutEasterEggTitle": {
+    "message": "🐘 Пасхальное яйцо!"
+  },
+  "aboutHomepage": {
+    "message": "Домашняя страница"
+  },
+  "aboutTagline": {
+    "message": "ИИ-ассистент для веб-страниц, который я сделал для себя — теперь делюсь с вами."
+  },
+  "aboutVersion": {
+    "message": "Версия"
+  },
   "addButton": {
     "message": "＋ Добавить кнопку"
   },
@@ -52,6 +70,9 @@
   },
   "backToChat": {
     "message": "Назад"
+  },
+  "blockLocalBtn": {
+    "message": "Заблокировать все локальные адреса"
   },
   "buttonLabel": {
     "message": "Текст кнопки"
@@ -116,6 +137,9 @@
   "exportButton": {
     "message": "Экспорт"
   },
+  "exportDocTitle": {
+    "message": "Экспорт беседы DeepPage"
+  },
   "exportDownload": {
     "message": "Скачать .md"
   },
@@ -128,6 +152,9 @@
   "exportMarkdownSuccess": {
     "message": "Markdown загружен"
   },
+  "exportPageLabel": {
+    "message": "Страница"
+  },
   "exportPdf": {
     "message": "Скачать PDF"
   },
@@ -137,8 +164,17 @@
   "exportPdfSuccess": {
     "message": "PDF экспортирован"
   },
+  "exportRoleAssistant": {
+    "message": "Ассистент"
+  },
+  "exportRoleUser": {
+    "message": "Пользователь"
+  },
   "exportText": {
     "message": "Копировать текст"
+  },
+  "exportTimeLabel": {
+    "message": "Экспортировано"
   },
   "exportWord": {
     "message": "Скачать Word"
@@ -148,21 +184,6 @@
   },
   "exportWordSuccess": {
     "message": "Документ Word экспортирован"
-  },
-  "exportDocTitle": {
-    "message": "Экспорт беседы DeepPage"
-  },
-  "exportPageLabel": {
-    "message": "Страница"
-  },
-  "exportTimeLabel": {
-    "message": "Экспортировано"
-  },
-  "exportRoleUser": {
-    "message": "Пользователь"
-  },
-  "exportRoleAssistant": {
-    "message": "Ассистент"
   },
   "extDesc": {
     "message": "Общайтесь с DeepSeek во время просмотра — резюмируйте, выделяйте ключевые моменты, переводите, задавайте вопросы"
@@ -202,6 +223,9 @@
   },
   "groupParameters": {
     "message": "ПАРАМЕТРЫ"
+  },
+  "groupSiteAccess": {
+    "message": "ДОСТУП К САЙТАМ"
   },
   "groupTheme": {
     "message": "ТЕМА"
@@ -320,6 +344,9 @@
   "savedSuccess": {
     "message": "Сохранено"
   },
+  "sectionAbout": {
+    "message": "О программе"
+  },
   "sectionApi": {
     "message": "API"
   },
@@ -344,6 +371,24 @@
   "selectModelPlaceholder": {
     "message": "-- выберите или введите модель --"
   },
+  "siteAccessDesc": {
+    "message": "DeepPage не будет отображаться на этих сайтах."
+  },
+  "siteAccessErrHost": {
+    "message": "Неверное имя хоста"
+  },
+  "siteAccessErrPort": {
+    "message": "Неверный порт"
+  },
+  "siteAccessHint": {
+    "message": "Одно правило в строке. Поддерживаются домены, поддомены с *., :порт и диапазоны портов; строки, начинающиеся с #, — комментарии. Примеры: localhost / *.example.com / localhost:3000-3999"
+  },
+  "siteAccessInvalid": {
+    "message": "Недействительное правило в строке $1"
+  },
+  "siteAccessLabel": {
+    "message": "Заблокированные сайты"
+  },
   "stopSeqDesc": {
     "message": "Через запятую. Останавливает генерацию"
   },
@@ -365,6 +410,9 @@
   "systemPromptPlaceholder": {
     "message": "например: думайте шаг за шагом, отвечайте на русском"
   },
+  "tabAbout": {
+    "message": "О программе"
+  },
   "tabApi": {
     "message": "API"
   },
@@ -373,6 +421,9 @@
   },
   "tabQuick": {
     "message": "Быстрые действия"
+  },
+  "tabSiteAccess": {
+    "message": "Доступ к сайтам"
   },
   "temperatureDesc": {
     "message": "Управляет случайностью вывода. Выше = креативнее"
@@ -398,14 +449,14 @@
   "testApiSuccess": {
     "message": "Соединение OK"
   },
+  "thinkingFollowGlobal": {
+    "message": "Следовать глобальной настройке"
+  },
   "thinkingLabel": {
     "message": "Размышление"
   },
   "thinkingModeLabel": {
     "message": "Режим размышлений"
-  },
-  "thinkingFollowGlobal": {
-    "message": "Следовать глобальной настройке"
   },
   "thinkingOff": {
     "message": "Отключить размышления"
@@ -416,31 +467,7 @@
   "topPDesc": {
     "message": "Порог ядерной выборки, дополняет температуру"
   },
-  "tabAbout": {
-    "message": "О программе"
-  },
-  "aboutTagline": {
-    "message": "ИИ-ассистент для веб-страниц, который я сделал для себя — теперь делюсь с вами."
-  },
-  "aboutAuthor": {
-    "message": "Автор"
-  },
-  "aboutVersion": {
-    "message": "Версия"
-  },
-  "aboutHomepage": {
-    "message": "Домашняя страница"
-  },
-  "aboutEasterEggTitle": {
-    "message": "🐘 Пасхальное яйцо!"
-  },
-  "aboutEasterEggText": {
-    "message": "Вы нашли яйцо! Это расширение изначально создано 🐘 для личного использования — болтать с DeepSeek во время серфинга, быстро привыкаешь."
-  },
   "welcomeMessage": {
     "message": "👋 Привет, я DeepPage. Выделите текст на странице или просто задайте мне вопрос."
-  },
-  "sectionAbout": {
-    "message": "О программе"
   }
 }

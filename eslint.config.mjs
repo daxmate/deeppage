@@ -32,6 +32,12 @@ const contentScriptGlobals = {
   extractPageContent: 'readonly',
   setMaxContextLen: 'readonly',
   scrollChat: 'readonly',
+  // ---- js/site-filter.js（站点黑名单） ----
+  LOCAL_ADDRESS_RULES: 'readonly',
+  parseSiteRule: 'readonly',
+  parseSiteRules: 'readonly',
+  siteMatches: 'readonly',
+  currentPortNumber: 'readonly',
   // ---- js/i18n.js ----
   LANG_CODES: 'readonly',
   LANGUAGES: 'readonly',
@@ -103,6 +109,7 @@ const contentScriptGlobals = {
   removeSelBtn: 'readonly',
   watchSpaNavigation: 'readonly',
   createButton: 'readonly',
+  destroyDeepPage: 'readonly',
   onSelAsk: 'readonly',
   // ---- js/provider-icons.js ----
   PROVIDER_ICONS: 'readonly',

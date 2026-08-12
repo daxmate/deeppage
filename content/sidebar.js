@@ -10,6 +10,92 @@ let DEFAULT_QUICK_ACTIONS = [];
 let _exportMenuOpen = false;
 let _selBtn = null;
 
+// ===== 全局监听器（命名引用，供 destroyDeepPage 精确移除） =====
+// 导出菜单全局点击（面板创建后绑定；元素被移除时不再空转）
+function onDocumentClick(e) {
+  const menu = document.getElementById("__dp-export-menu");
+  const btn = document.getElementById("__dp-export-btn");
+  if (!menu || !btn) return;
+  if (btn.contains(e.target)) {
+    e.stopPropagation();
+    _exportMenuOpen = !_exportMenuOpen;
+    menu.classList.toggle("__dp-show", _exportMenuOpen);
+    return;
+  }
+  if (!menu.contains(e.target)) {
+    _exportMenuOpen = false;
+    menu.classList.remove("__dp-show");
+    return;
+  }
+  // 菜单项点击
+  const item = e.target.closest("div[data-action]");
+  if (item) {
+    _exportMenuOpen = false;
+    menu.classList.remove("__dp-show");
+    exportConversation(item.dataset.action);
+  }
+}
+
+function onDocumentKeydown(e) {
+  if (e.key === "Escape" && isFullscreen) toggleFullscreen();
+}
+
+function onDocumentMouseup(e) {
+  const t = e.target;
+  if (
+    t &&
+    t.closest &&
+    (t.closest("#__dp-panel") || t.closest("#__dp-sel-btn") || t.closest("#__dp-btn"))
+  ) {
+    hideSelBtn();
+    return;
+  }
+  const sel = window.getSelection();
+  const text = sel ? sel.toString().trim() : "";
+  if (sel && !sel.isCollapsed && text.length > 0) {
+    showSelBtn(e.clientX, e.clientY);
+  } else {
+    hideSelBtn();
+  }
+}
+
+function onProviderChanged(changes, area) {
+  if (area !== "sync") return;
+  if (changes.apiProvider || changes.apiModel) {
+    const b = document.getElementById("__dp-btn");
+    if (b) updateProviderIcon(b);
+  }
+}
+
+function onSpaNavigate() {
+  removeSelBtn();
+}
+
+// 站点黑名单命中时销毁整个 DeepPage UI（按钮 + 面板 + 全局监听）
+function destroyDeepPage() {
+  try {
+    panelOpen = false;
+    isFullscreen = false;
+    _exportMenuOpen = false;
+    document.removeEventListener("click", handleClickOutside);
+    document.removeEventListener("click", onDocumentClick);
+    document.removeEventListener("keydown", onDocumentKeydown);
+    document.removeEventListener("mouseup", onDocumentMouseup);
+    window.removeEventListener("dp:spa-navigate", onSpaNavigate);
+    window.removeEventListener("popstate", onSpaNavigate);
+    window.removeEventListener("hashchange", onSpaNavigate);
+    chrome.storage.onChanged.removeListener(onProviderChanged);
+    removeSelBtn();
+    const btn = document.getElementById("__dp-btn");
+    if (btn) btn.remove();
+    const panel = document.getElementById("__dp-panel");
+    if (panel) panel.remove();
+    chatPanel = null;
+  } catch (e) {
+    console.warn("[DeepPage] 销毁失败:", e);
+  }
+}
+
 // ===== Panel UI =====
 
 function initDefaultActions() {
@@ -470,9 +556,9 @@ function watchSpaNavigation() {
   } catch (e) {
     console.warn("[DeepPage] spa-patch 注入失败:", e);
   }
-  window.addEventListener("dp:spa-navigate", removeSelBtn);
-  window.addEventListener("popstate", removeSelBtn);
-  window.addEventListener("hashchange", removeSelBtn);
+  window.addEventListener("dp:spa-navigate", onSpaNavigate);
+  window.addEventListener("popstate", onSpaNavigate);
+  window.addEventListener("hashchange", onSpaNavigate);
 }
 
 function isSelectionValid() {
@@ -605,13 +691,7 @@ function createButton() {
     // 按钮图标 = 当前配置的提供商 logo（hover 显示 提供商 · 模型）
     updateProviderIcon(btn);
     // options 页改配置后实时刷新按钮图标
-    chrome.storage.onChanged.addListener((changes, area) => {
-      if (area !== "sync") return;
-      if (changes.apiProvider || changes.apiModel) {
-        const b = document.getElementById("__dp-btn");
-        if (b) updateProviderIcon(b);
-      }
-    });
+    chrome.storage.onChanged.addListener(onProviderChanged);
     btn.addEventListener("click", () => {
       // 刚拖拽过：忽略本次点击，避免误触 togglePanel
       if (btn._dpDragged) {
@@ -643,36 +723,12 @@ function createButton() {
     document.getElementById("__dp-history-btn").addEventListener("click", showHistory);
 
     // 导出菜单全局点击（面板创建后绑定；元素被移除时不再空转）
-    document.addEventListener("click", (e) => {
-      const menu = document.getElementById("__dp-export-menu");
-      const btn = document.getElementById("__dp-export-btn");
-      if (!menu || !btn) return;
-      if (btn.contains(e.target)) {
-        e.stopPropagation();
-        _exportMenuOpen = !_exportMenuOpen;
-        menu.classList.toggle("__dp-show", _exportMenuOpen);
-        return;
-      }
-      if (!menu.contains(e.target)) {
-        _exportMenuOpen = false;
-        menu.classList.remove("__dp-show");
-        return;
-      }
-      // 菜单项点击
-      const item = e.target.closest("div[data-action]");
-      if (item) {
-        _exportMenuOpen = false;
-        menu.classList.remove("__dp-show");
-        exportConversation(item.dataset.action);
-      }
-    });
+    document.addEventListener("click", onDocumentClick);
     document.getElementById("__dp-clear-ctx-btn").addEventListener("click", () => {
       clearContext();
     });
     document.getElementById("__dp-fullscreen-btn").addEventListener("click", toggleFullscreen);
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && isFullscreen) toggleFullscreen();
-    });
+    document.addEventListener("keydown", onDocumentKeydown);
     document.getElementById("__dp-new-btn").addEventListener("click", () => {
       if (currentMessages.length === 0) return;
       newConversation();
@@ -824,24 +880,7 @@ function createButton() {
     // 选中文本浮动提问按钮
     createSelBtn();
     // 触发：鼠标松开时若选中有效文本则显示按钮（面板/按钮自身不触发）
-    document.addEventListener("mouseup", (e) => {
-      const t = e.target;
-      if (
-        t &&
-        t.closest &&
-        (t.closest("#__dp-panel") || t.closest("#__dp-sel-btn") || t.closest("#__dp-btn"))
-      ) {
-        hideSelBtn();
-        return;
-      }
-      const sel = window.getSelection();
-      const text = sel ? sel.toString().trim() : "";
-      if (sel && !sel.isCollapsed && text.length > 0) {
-        showSelBtn(e.clientX, e.clientY);
-      } else {
-        hideSelBtn();
-      }
-    });
+    document.addEventListener("mouseup", onDocumentMouseup);
     // SPA 导航时清理选中按钮（避免旧页面残留）
     watchSpaNavigation();
   } catch (e) {

@@ -463,3 +463,51 @@ a.about-value:hover { text-decoration: underline; }
   #custom-system-prompt { background: #2c3035; border-color: #373a40; color: #e4e5e7; }
   #custom-system-prompt:focus { border-color: #4A6CF7; box-shadow: 0 0 0 2px rgba(74,108,247,0.2); }
 }
+
+/* ===== Site Access（域名黑名单） ===== */
+.site-access-body { padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+.site-access-body textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: #f9fafb;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 1.6;
+  outline: none;
+  color: #1f2937;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  resize: vertical;
+  min-height: 140px;
+}
+.site-access-body textarea:focus { border-color: #4A6CF7; box-shadow: 0 0 0 2px rgba(74,108,247,0.15); }
+.site-access-error {
+  font-size: 12px;
+  color: #f87171;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  padding: 8px 10px;
+  white-space: pre-line;
+}
+.site-access-hint { font-size: 12px; color: #9ca3af; line-height: 1.6; }
+.btn-site-access {
+  align-self: flex-start;
+  padding: 8px 14px;
+  background: none;
+  color: #4A6CF7;
+  border: 1px solid #4A6CF7;
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.btn-site-access:hover { background: #eef2ff; }
+
+.__dp-dark-options .site-access-body textarea { background: #2c3035; border-color: #373a40; color: #e4e5e7; }
+.__dp-dark-options .site-access-body textarea:focus { border-color: #4A6CF7; box-shadow: 0 0 0 2px rgba(74,108,247,0.2); }
+.__dp-dark-options .site-access-error { background: rgba(248,113,113,0.12); border-color: rgba(248,113,113,0.35); color: #fca5a5; }
+.__dp-dark-options .site-access-hint { color: #6b7280; }
+.__dp-dark-options .btn-site-access { color: #6B8AFF; border-color: #4A6CF7; }
+.__dp-dark-options .btn-site-access:hover { background: #1a2740; }

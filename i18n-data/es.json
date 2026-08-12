@@ -1,4 +1,22 @@
 {
+  "aboutAuthor": {
+    "message": "Autor"
+  },
+  "aboutEasterEggText": {
+    "message": "¡Encontraste el huevo! Esta extensión fue creada originalmente por 🐘 para uso personal — chatear con DeepSeek mientras navegas, se vuelve adictivo."
+  },
+  "aboutEasterEggTitle": {
+    "message": "🐘 ¡Huevo de Pascua!"
+  },
+  "aboutHomepage": {
+    "message": "Página del proyecto"
+  },
+  "aboutTagline": {
+    "message": "Un asistente de IA para páginas web que hice para mí mismo — ahora compartido contigo."
+  },
+  "aboutVersion": {
+    "message": "Versión"
+  },
   "addButton": {
     "message": "＋ Añadir botón"
   },
@@ -52,6 +70,9 @@
   },
   "backToChat": {
     "message": "Volver"
+  },
+  "blockLocalBtn": {
+    "message": "Bloquear todas las direcciones locales"
   },
   "buttonLabel": {
     "message": "Texto del botón"
@@ -116,6 +137,9 @@
   "exportButton": {
     "message": "Exportar"
   },
+  "exportDocTitle": {
+    "message": "Exportación de conversación DeepPage"
+  },
   "exportDownload": {
     "message": "Descargar .md"
   },
@@ -128,6 +152,9 @@
   "exportMarkdownSuccess": {
     "message": "Markdown descargado"
   },
+  "exportPageLabel": {
+    "message": "Página"
+  },
   "exportPdf": {
     "message": "Descargar PDF"
   },
@@ -137,8 +164,17 @@
   "exportPdfSuccess": {
     "message": "PDF exportado"
   },
+  "exportRoleAssistant": {
+    "message": "Asistente"
+  },
+  "exportRoleUser": {
+    "message": "Usuario"
+  },
   "exportText": {
     "message": "Copiar texto plano"
+  },
+  "exportTimeLabel": {
+    "message": "Exportado"
   },
   "exportWord": {
     "message": "Descargar Word"
@@ -148,21 +184,6 @@
   },
   "exportWordSuccess": {
     "message": "Documento Word exportado"
-  },
-  "exportDocTitle": {
-    "message": "Exportación de conversación DeepPage"
-  },
-  "exportPageLabel": {
-    "message": "Página"
-  },
-  "exportTimeLabel": {
-    "message": "Exportado"
-  },
-  "exportRoleUser": {
-    "message": "Usuario"
-  },
-  "exportRoleAssistant": {
-    "message": "Asistente"
   },
   "extDesc": {
     "message": "Chatea con DeepSeek mientras navegas — resume, extrae puntos clave, traduce y pregunta"
@@ -202,6 +223,9 @@
   },
   "groupParameters": {
     "message": "PARÁMETROS"
+  },
+  "groupSiteAccess": {
+    "message": "ACCESO AL SITIO"
   },
   "groupTheme": {
     "message": "TEMA"
@@ -320,6 +344,9 @@
   "savedSuccess": {
     "message": "Guardado"
   },
+  "sectionAbout": {
+    "message": "Acerca de"
+  },
   "sectionApi": {
     "message": "API"
   },
@@ -344,6 +371,24 @@
   "selectModelPlaceholder": {
     "message": "-- seleccionar o introducir modelo --"
   },
+  "siteAccessDesc": {
+    "message": "DeepPage no aparecerá en estos sitios."
+  },
+  "siteAccessErrHost": {
+    "message": "Nombre de host no válido"
+  },
+  "siteAccessErrPort": {
+    "message": "Puerto no válido"
+  },
+  "siteAccessHint": {
+    "message": "Una regla por línea. Admite dominios, subdominios comodín *., :puerto y rangos de puertos; las líneas que empiezan con # son comentarios. Ejemplos: localhost / *.example.com / localhost:3000-3999"
+  },
+  "siteAccessInvalid": {
+    "message": "Regla no válida en la línea $1"
+  },
+  "siteAccessLabel": {
+    "message": "Sitios bloqueados"
+  },
   "stopSeqDesc": {
     "message": "Separado por comas. Detiene la generación al encontrarlos"
   },
@@ -365,6 +410,9 @@
   "systemPromptPlaceholder": {
     "message": "p. ej. Piensa paso a paso, responde en español"
   },
+  "tabAbout": {
+    "message": "Acerca de"
+  },
   "tabApi": {
     "message": "API"
   },
@@ -373,6 +421,9 @@
   },
   "tabQuick": {
     "message": "Acciones rápidas"
+  },
+  "tabSiteAccess": {
+    "message": "Acceso al sitio"
   },
   "temperatureDesc": {
     "message": "Controla la aleatoriedad. Más alto = más creativo"
@@ -398,14 +449,14 @@
   "testApiSuccess": {
     "message": "Conexión exitosa"
   },
+  "thinkingFollowGlobal": {
+    "message": "Seguir configuración global"
+  },
   "thinkingLabel": {
     "message": "Razonamiento"
   },
   "thinkingModeLabel": {
     "message": "Modo de razonamiento"
-  },
-  "thinkingFollowGlobal": {
-    "message": "Seguir configuración global"
   },
   "thinkingOff": {
     "message": "Desactivar razonamiento"
@@ -416,31 +467,7 @@
   "topPDesc": {
     "message": "Umbral de muestreo nuclear, complementa la temperatura"
   },
-  "tabAbout": {
-    "message": "Acerca de"
-  },
-  "aboutTagline": {
-    "message": "Un asistente de IA para páginas web que hice para mí mismo — ahora compartido contigo."
-  },
-  "aboutAuthor": {
-    "message": "Autor"
-  },
-  "aboutVersion": {
-    "message": "Versión"
-  },
-  "aboutHomepage": {
-    "message": "Página del proyecto"
-  },
-  "aboutEasterEggTitle": {
-    "message": "🐘 ¡Huevo de Pascua!"
-  },
-  "aboutEasterEggText": {
-    "message": "¡Encontraste el huevo! Esta extensión fue creada originalmente por 🐘 para uso personal — chatear con DeepSeek mientras navegas, se vuelve adictivo."
-  },
   "welcomeMessage": {
     "message": "👋 Hola, soy DeepPage. Selecciona texto en la página o simplemente hazme una pregunta."
-  },
-  "sectionAbout": {
-    "message": "Acerca de"
   }
 }

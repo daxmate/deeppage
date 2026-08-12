@@ -27,6 +27,10 @@
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
     <span id="l10n-tabAppearance">Appearance</span>
   </button>
+  <button class="option-tab" data-tab="sites">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+    <span id="l10n-tabSiteAccess">Site Access</span>
+  </button>
   <div class="tab-section-header"><span id="l10n-sectionAbout">ABOUT</span></div>
   <button class="option-tab" data-tab="about">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
@@ -294,6 +298,27 @@
 
 </div>
 
+<!-- ===== Site Access Tab ===== -->
+<div id="tab-sites" class="tab-panel" style="display:none">
+  <div class="settings-group">
+    <div class="settings-group-title"><span id="l10n-groupSiteAccess">SITE ACCESS</span></div>
+    <div class="settings-card">
+      <div class="settings-row">
+        <div>
+          <div class="settings-row-label"><span id="l10n-siteAccessLabel">Blocked Sites</span></div>
+          <div class="settings-row-desc"><span id="l10n-siteAccessDesc">DeepPage will not appear on these sites.</span></div>
+        </div>
+      </div>
+      <div class="site-access-body">
+        <textarea id="blocked-sites-input" rows="8" spellcheck="false"></textarea>
+        <div id="blocked-sites-error" class="site-access-error" hidden></div>
+        <div class="site-access-hint"><span id="l10n-siteAccessHint"></span></div>
+        <button id="block-local-btn" class="btn-site-access">🖥 <span id="l10n-blockLocalBtn">Block all local addresses</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ===== Quick Actions Tab ===== -->
 <div id="tab-quick" class="tab-panel" style="display:none">
   <div class="settings-group">
@@ -330,6 +355,7 @@
 <script src="../lib/sweetalert2.all.min.js"></script>
 <script src="../js/toast.js"></script>
 <script src="../js/icons.js"></script>
+<script src="../js/site-filter.js"></script>
 <script type="module" src="options.js"></script>
 </body>
 </html>

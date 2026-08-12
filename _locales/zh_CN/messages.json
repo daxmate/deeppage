@@ -1,4 +1,22 @@
 {
+  "aboutAuthor": {
+    "message": "作者"
+  },
+  "aboutEasterEggText": {
+    "message": "彩蛋被你找到了！这个扩展最初是 🐘 写给自己的 —— 浏览网页时随时和 DeepSeek 聊几句，越用越顺手。"
+  },
+  "aboutEasterEggTitle": {
+    "message": "🐘 彩蛋！"
+  },
+  "aboutHomepage": {
+    "message": "项目主页"
+  },
+  "aboutTagline": {
+    "message": "最初写给自己的网页 AI 助手，现在也分享给你。"
+  },
+  "aboutVersion": {
+    "message": "版本"
+  },
   "addButton": {
     "message": "＋ 添加按钮"
   },
@@ -52,6 +70,9 @@
   },
   "backToChat": {
     "message": "返回"
+  },
+  "blockLocalBtn": {
+    "message": "禁用所有本地地址"
   },
   "buttonLabel": {
     "message": "按钮文字"
@@ -116,6 +137,9 @@
   "exportButton": {
     "message": "导出对话"
   },
+  "exportDocTitle": {
+    "message": "DeepPage 对话导出"
+  },
   "exportDownload": {
     "message": "下载 .md 文件"
   },
@@ -128,6 +152,9 @@
   "exportMarkdownSuccess": {
     "message": "Markdown 文档已下载"
   },
+  "exportPageLabel": {
+    "message": "页面"
+  },
   "exportPdf": {
     "message": "下载 PDF"
   },
@@ -137,8 +164,17 @@
   "exportPdfSuccess": {
     "message": "PDF 导出成功"
   },
+  "exportRoleAssistant": {
+    "message": "助手"
+  },
+  "exportRoleUser": {
+    "message": "用户"
+  },
   "exportText": {
     "message": "复制纯文本"
+  },
+  "exportTimeLabel": {
+    "message": "导出时间"
   },
   "exportWord": {
     "message": "下载 Word 文档"
@@ -148,21 +184,6 @@
   },
   "exportWordSuccess": {
     "message": "Word 导出成功"
-  },
-  "exportDocTitle": {
-    "message": "DeepPage 对话导出"
-  },
-  "exportPageLabel": {
-    "message": "页面"
-  },
-  "exportTimeLabel": {
-    "message": "导出时间"
-  },
-  "exportRoleUser": {
-    "message": "用户"
-  },
-  "exportRoleAssistant": {
-    "message": "助手"
   },
   "extDesc": {
     "message": "在浏览网页时与 DeepSeek 对话——总结全文、提炼要点、自由问答"
@@ -202,6 +223,9 @@
   },
   "groupParameters": {
     "message": "请求参数"
+  },
+  "groupSiteAccess": {
+    "message": "站点访问"
   },
   "groupTheme": {
     "message": "主题"
@@ -320,6 +344,9 @@
   "savedSuccess": {
     "message": "已保存"
   },
+  "sectionAbout": {
+    "message": "关于"
+  },
   "sectionApi": {
     "message": "API"
   },
@@ -344,6 +371,24 @@
   "selectModelPlaceholder": {
     "message": "-- 选择或输入模型名称 --"
   },
+  "siteAccessDesc": {
+    "message": "DeepPage 不会在这些网站上出现。"
+  },
+  "siteAccessErrHost": {
+    "message": "无效的域名"
+  },
+  "siteAccessErrPort": {
+    "message": "无效的端口"
+  },
+  "siteAccessHint": {
+    "message": "每行一条规则，支持域名、*. 通配子域名、:端口与端口区间；# 开头为注释。示例：localhost / *.example.com / localhost:3000-3999"
+  },
+  "siteAccessInvalid": {
+    "message": "第 $1 行规则无效"
+  },
+  "siteAccessLabel": {
+    "message": "黑名单网站"
+  },
   "stopSeqDesc": {
     "message": "逗号分隔，遇到这些序列时停止生成"
   },
@@ -365,6 +410,9 @@
   "systemPromptPlaceholder": {
     "message": "例如：请一步步思考，用中文回答"
   },
+  "tabAbout": {
+    "message": "关于"
+  },
   "tabApi": {
     "message": "API"
   },
@@ -373,6 +421,9 @@
   },
   "tabQuick": {
     "message": "快捷按钮"
+  },
+  "tabSiteAccess": {
+    "message": "站点访问"
   },
   "temperatureDesc": {
     "message": "控制输出的随机性，值越高越有创造力"
@@ -398,14 +449,14 @@
   "testApiSuccess": {
     "message": "连接成功"
   },
+  "thinkingFollowGlobal": {
+    "message": "跟随全局设置"
+  },
   "thinkingLabel": {
     "message": "思考过程"
   },
   "thinkingModeLabel": {
     "message": "思考模式"
-  },
-  "thinkingFollowGlobal": {
-    "message": "跟随全局设置"
   },
   "thinkingOff": {
     "message": "关闭思考"
@@ -416,31 +467,7 @@
   "topPDesc": {
     "message": "核采样阈值，与温度互补"
   },
-  "tabAbout": {
-    "message": "关于"
-  },
-  "aboutTagline": {
-    "message": "最初写给自己的网页 AI 助手，现在也分享给你。"
-  },
-  "aboutAuthor": {
-    "message": "作者"
-  },
-  "aboutVersion": {
-    "message": "版本"
-  },
-  "aboutHomepage": {
-    "message": "项目主页"
-  },
-  "aboutEasterEggTitle": {
-    "message": "🐘 彩蛋！"
-  },
-  "aboutEasterEggText": {
-    "message": "彩蛋被你找到了！这个扩展最初是 🐘 写给自己的 —— 浏览网页时随时和 DeepSeek 聊几句，越用越顺手。"
-  },
   "welcomeMessage": {
     "message": "👋 你好，我是 DeepPage。选中网页上的文字，或直接向我提问。"
-  },
-  "sectionAbout": {
-    "message": "关于"
   }
 }

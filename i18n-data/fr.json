@@ -1,4 +1,22 @@
 {
+  "aboutAuthor": {
+    "message": "Auteur"
+  },
+  "aboutEasterEggText": {
+    "message": "Vous avez trouvé l'œuf ! Cette extension a d'abord été créée par 🐘 pour un usage personnel — discuter avec DeepSeek en naviguant, on s'y habitue vite."
+  },
+  "aboutEasterEggTitle": {
+    "message": "🐘 Œuf de Pâques !"
+  },
+  "aboutHomepage": {
+    "message": "Page du projet"
+  },
+  "aboutTagline": {
+    "message": "Un assistant IA pour les pages web, créé pour moi-même — désormais partagé avec vous."
+  },
+  "aboutVersion": {
+    "message": "Version"
+  },
   "addButton": {
     "message": "＋ Ajouter un bouton"
   },
@@ -52,6 +70,9 @@
   },
   "backToChat": {
     "message": "Retour"
+  },
+  "blockLocalBtn": {
+    "message": "Bloquer toutes les adresses locales"
   },
   "buttonLabel": {
     "message": "Étiquette du bouton"
@@ -116,6 +137,9 @@
   "exportButton": {
     "message": "Exporter"
   },
+  "exportDocTitle": {
+    "message": "Export de la conversation DeepPage"
+  },
   "exportDownload": {
     "message": "Télécharger .md"
   },
@@ -128,6 +152,9 @@
   "exportMarkdownSuccess": {
     "message": "Markdown téléchargé"
   },
+  "exportPageLabel": {
+    "message": "Page"
+  },
   "exportPdf": {
     "message": "Télécharger PDF"
   },
@@ -137,8 +164,17 @@
   "exportPdfSuccess": {
     "message": "PDF exporté"
   },
+  "exportRoleAssistant": {
+    "message": "Assistant"
+  },
+  "exportRoleUser": {
+    "message": "Utilisateur"
+  },
   "exportText": {
     "message": "Copier le texte brut"
+  },
+  "exportTimeLabel": {
+    "message": "Exporté le"
   },
   "exportWord": {
     "message": "Télécharger Word"
@@ -148,21 +184,6 @@
   },
   "exportWordSuccess": {
     "message": "Document Word exporté"
-  },
-  "exportDocTitle": {
-    "message": "Export de la conversation DeepPage"
-  },
-  "exportPageLabel": {
-    "message": "Page"
-  },
-  "exportTimeLabel": {
-    "message": "Exporté le"
-  },
-  "exportRoleUser": {
-    "message": "Utilisateur"
-  },
-  "exportRoleAssistant": {
-    "message": "Assistant"
   },
   "extDesc": {
     "message": "Discutez avec DeepSeek pendant la navigation — résumer, points clés, traduire, poser des questions"
@@ -202,6 +223,9 @@
   },
   "groupParameters": {
     "message": "PARAMÈTRES"
+  },
+  "groupSiteAccess": {
+    "message": "ACCÈS AU SITE"
   },
   "groupTheme": {
     "message": "THÈME"
@@ -320,6 +344,9 @@
   "savedSuccess": {
     "message": "Enregistré"
   },
+  "sectionAbout": {
+    "message": "À propos"
+  },
   "sectionApi": {
     "message": "API"
   },
@@ -344,6 +371,24 @@
   "selectModelPlaceholder": {
     "message": "-- sélectionnez ou saisissez le modèle --"
   },
+  "siteAccessDesc": {
+    "message": "DeepPage n'apparaîtra pas sur ces sites."
+  },
+  "siteAccessErrHost": {
+    "message": "Nom d'hôte invalide"
+  },
+  "siteAccessErrPort": {
+    "message": "Port invalide"
+  },
+  "siteAccessHint": {
+    "message": "Une règle par ligne. Prend en charge les domaines, les sous-domaines génériques *., :port et les plages de ports ; les lignes commençant par # sont des commentaires. Exemples : localhost / *.example.com / localhost:3000-3999"
+  },
+  "siteAccessInvalid": {
+    "message": "Règle invalide à la ligne $1"
+  },
+  "siteAccessLabel": {
+    "message": "Sites bloqués"
+  },
   "stopSeqDesc": {
     "message": "Séparés par des virgules. Arrête la génération à leur rencontre"
   },
@@ -365,6 +410,9 @@
   "systemPromptPlaceholder": {
     "message": "p. ex. Réfléchissez étape par étape, répondez en français"
   },
+  "tabAbout": {
+    "message": "À propos"
+  },
   "tabApi": {
     "message": "API"
   },
@@ -373,6 +421,9 @@
   },
   "tabQuick": {
     "message": "Actions rapides"
+  },
+  "tabSiteAccess": {
+    "message": "Accès au site"
   },
   "temperatureDesc": {
     "message": "Contrôle le caractère aléatoire. Plus haut = plus créatif"
@@ -398,14 +449,14 @@
   "testApiSuccess": {
     "message": "Connexion réussie"
   },
+  "thinkingFollowGlobal": {
+    "message": "Suivre le réglage global"
+  },
   "thinkingLabel": {
     "message": "Réflexion"
   },
   "thinkingModeLabel": {
     "message": "Mode de réflexion"
-  },
-  "thinkingFollowGlobal": {
-    "message": "Suivre le réglage global"
   },
   "thinkingOff": {
     "message": "Désactiver la réflexion"
@@ -416,31 +467,7 @@
   "topPDesc": {
     "message": "Seuil d'échantillonnage nucléaire, complète la température"
   },
-  "tabAbout": {
-    "message": "À propos"
-  },
-  "aboutTagline": {
-    "message": "Un assistant IA pour les pages web, créé pour moi-même — désormais partagé avec vous."
-  },
-  "aboutAuthor": {
-    "message": "Auteur"
-  },
-  "aboutVersion": {
-    "message": "Version"
-  },
-  "aboutHomepage": {
-    "message": "Page du projet"
-  },
-  "aboutEasterEggTitle": {
-    "message": "🐘 Œuf de Pâques !"
-  },
-  "aboutEasterEggText": {
-    "message": "Vous avez trouvé l'œuf ! Cette extension a d'abord été créée par 🐘 pour un usage personnel — discuter avec DeepSeek en naviguant, on s'y habitue vite."
-  },
   "welcomeMessage": {
     "message": "👋 Bonjour, je suis DeepPage. Sélectionnez un texte sur la page ou posez-moi simplement une question."
-  },
-  "sectionAbout": {
-    "message": "À propos"
   }
 }

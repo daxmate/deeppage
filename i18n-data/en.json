@@ -1,4 +1,22 @@
 {
+  "aboutAuthor": {
+    "message": "Author"
+  },
+  "aboutEasterEggText": {
+    "message": "You found the egg! This extension was originally built by 🐘 for personal use — chatting with DeepSeek while browsing, it just clicks."
+  },
+  "aboutEasterEggTitle": {
+    "message": "🐘 Easter egg!"
+  },
+  "aboutHomepage": {
+    "message": "Homepage"
+  },
+  "aboutTagline": {
+    "message": "A page-side AI assistant I built for myself — now shared with you."
+  },
+  "aboutVersion": {
+    "message": "Version"
+  },
   "addButton": {
     "message": "＋ Add Button"
   },
@@ -52,6 +70,9 @@
   },
   "backToChat": {
     "message": "Back"
+  },
+  "blockLocalBtn": {
+    "message": "Block all local addresses"
   },
   "buttonLabel": {
     "message": "Button Label"
@@ -116,6 +137,9 @@
   "exportButton": {
     "message": "Export"
   },
+  "exportDocTitle": {
+    "message": "DeepPage Conversation Export"
+  },
   "exportDownload": {
     "message": "Download .md"
   },
@@ -128,6 +152,9 @@
   "exportMarkdownSuccess": {
     "message": "Markdown downloaded"
   },
+  "exportPageLabel": {
+    "message": "Page"
+  },
   "exportPdf": {
     "message": "Download PDF"
   },
@@ -137,8 +164,17 @@
   "exportPdfSuccess": {
     "message": "PDF exported"
   },
+  "exportRoleAssistant": {
+    "message": "Assistant"
+  },
+  "exportRoleUser": {
+    "message": "User"
+  },
   "exportText": {
     "message": "Copy Plain Text"
+  },
+  "exportTimeLabel": {
+    "message": "Exported"
   },
   "exportWord": {
     "message": "Download Word"
@@ -148,21 +184,6 @@
   },
   "exportWordSuccess": {
     "message": "Word document exported"
-  },
-  "exportDocTitle": {
-    "message": "DeepPage Conversation Export"
-  },
-  "exportPageLabel": {
-    "message": "Page"
-  },
-  "exportTimeLabel": {
-    "message": "Exported"
-  },
-  "exportRoleUser": {
-    "message": "User"
-  },
-  "exportRoleAssistant": {
-    "message": "Assistant"
   },
   "extDesc": {
     "message": "Chat with DeepSeek while browsing — summarize, outline, translate, and ask questions"
@@ -202,6 +223,9 @@
   },
   "groupParameters": {
     "message": "REQUEST PARAMETERS"
+  },
+  "groupSiteAccess": {
+    "message": "SITE ACCESS"
   },
   "groupTheme": {
     "message": "THEME"
@@ -320,6 +344,9 @@
   "savedSuccess": {
     "message": "Saved"
   },
+  "sectionAbout": {
+    "message": "About"
+  },
   "sectionApi": {
     "message": "API"
   },
@@ -344,6 +371,24 @@
   "selectModelPlaceholder": {
     "message": "-- select or enter model name --"
   },
+  "siteAccessDesc": {
+    "message": "DeepPage will not appear on these sites."
+  },
+  "siteAccessErrHost": {
+    "message": "Invalid hostname"
+  },
+  "siteAccessErrPort": {
+    "message": "Invalid port"
+  },
+  "siteAccessHint": {
+    "message": "One rule per line. Supports domains, *. wildcard subdomains, :port and port ranges; lines starting with # are comments. Examples: localhost / *.example.com / localhost:3000-3999"
+  },
+  "siteAccessInvalid": {
+    "message": "Invalid rule at line $1"
+  },
+  "siteAccessLabel": {
+    "message": "Blocked Sites"
+  },
   "stopSeqDesc": {
     "message": "Comma-separated. Stops generation when encountered"
   },
@@ -365,6 +410,9 @@
   "systemPromptPlaceholder": {
     "message": "e.g. Think step by step, respond in Chinese"
   },
+  "tabAbout": {
+    "message": "About"
+  },
   "tabApi": {
     "message": "API"
   },
@@ -373,6 +421,9 @@
   },
   "tabQuick": {
     "message": "Quick Actions"
+  },
+  "tabSiteAccess": {
+    "message": "Site Access"
   },
   "temperatureDesc": {
     "message": "Controls randomness of output. Higher = more creative"
@@ -398,14 +449,14 @@
   "testApiSuccess": {
     "message": "Connection OK"
   },
+  "thinkingFollowGlobal": {
+    "message": "Follow global setting"
+  },
   "thinkingLabel": {
     "message": "Thinking"
   },
   "thinkingModeLabel": {
     "message": "Thinking Mode"
-  },
-  "thinkingFollowGlobal": {
-    "message": "Follow global setting"
   },
   "thinkingOff": {
     "message": "Disable thinking"
@@ -416,31 +467,7 @@
   "topPDesc": {
     "message": "Nucleus sampling threshold, complements temperature"
   },
-  "tabAbout": {
-    "message": "About"
-  },
-  "aboutTagline": {
-    "message": "A page-side AI assistant I built for myself — now shared with you."
-  },
-  "aboutAuthor": {
-    "message": "Author"
-  },
-  "aboutVersion": {
-    "message": "Version"
-  },
-  "aboutHomepage": {
-    "message": "Homepage"
-  },
-  "aboutEasterEggTitle": {
-    "message": "🐘 Easter egg!"
-  },
-  "aboutEasterEggText": {
-    "message": "You found the egg! This extension was originally built by 🐘 for personal use — chatting with DeepSeek while browsing, it just clicks."
-  },
   "welcomeMessage": {
     "message": "👋 Hi, I'm DeepPage. Select any text on the page, or just ask me anything."
-  },
-  "sectionAbout": {
-    "message": "About"
   }
 }

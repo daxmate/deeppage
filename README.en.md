@@ -37,6 +37,7 @@ Chat with DeepSeek while browsing — summarize, outline, translate, and ask que
 - **Dark Mode** — Auto-adapts to system theme; manual toggle from panel or options
 - **Multi-API** — OpenAI-compatible (DeepSeek, Ollama, Groq, etc.) and Anthropic native format
 - **Custom Base URL** — Point to any server for self-hosted or third-party backends (all built-in provider domains are pre-authorized; self-hosted servers must allow cross-origin requests)
+- **Site Blacklist** — Exclude sites where DeepPage should not appear (Options → Site Access): exact domains, `*.` wildcard subdomains, `:port` and port ranges, `#` comments; one-click "Block all local addresses" for localhost / 127.0.0.1 / etc.; changes apply instantly to open pages
 
 ## Privacy
 
