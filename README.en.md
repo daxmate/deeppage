@@ -20,6 +20,12 @@ Chat with DeepSeek while browsing — summarize, outline, translate, and ask que
 
 ![DeepPage options page: API provider, endpoint and request parameters](./docs/images/options.png)
 
+### PDF reading
+
+Links ending in `.pdf` are taken over into the built-in reader (pdf.js, selectable text). The floating button works as usual — summarize the paper or ask about a selection. The toolbar handles paging/zoom; "Open in Chrome" falls back to the native viewer, and the takeover can be turned off in Options → Site access. Scanned (image-only) PDFs are not text-extracted yet.
+
+![DeepPage PDF reader: paper rendering with the chat entry point](./docs/images/pdf.png)
+
 ## Features
 
 - **Inline Chat Panel** — Click the floating button to open a chat bubble on any page; **fullscreen mode** (header button / Esc toggle, fills viewport with 24px margin) for deeper long conversations
