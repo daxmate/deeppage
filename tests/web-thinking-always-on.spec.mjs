@@ -1,0 +1,171 @@
+// 网页版思考通道常开回归：
+// 快捷动作带 thinking:"off" 时，deepseek-web 仍必须发 thinking_enabled:true
+//（否则 DeepSeek 不返回 THINK 片段，推理会直接灌进正文）；
+// API provider 的 thinking:"off" 行为保持不变（不注入推理指令）。
+import { test, expect } from "./fixtures.mjs";
+
+const MOCK_PORT = process.env.MOCK_PORT;
+const TEST_PAGE = "http://127.0.0.1:" + MOCK_PORT + "/";
+
+const PAGE_HTML =
+  '<!doctype html><html><head><meta charset="utf-8"><title>DeepSeek Chat</title></head>' +
+  "<body><h1>DeepSeek Chat</h1>" +
+  '<script>localStorage.setItem("userToken", JSON.stringify({ value: "test-token" }));</script>' +
+  "</body></html>";
+
+const SSE_THINK = 'data: {"v":[{"type":"THINKING","content":"先想一想。"}]}\n\n';
+const SSE_BODY =
+  SSE_THINK + 'data: {"v":"这是"}\n\n' + 'data: {"v":"网页版回复。"}\n\n' + "data: [DONE]\n\n";
+
+async function installWebRoutes(context, state) {
+  await context.route("https://chat.deepseek.com/**", async (route) => {
+    const request = route.request();
+    const pathname = new URL(request.url()).pathname;
+    if (request.method() === "GET" && (pathname === "/" || pathname === "/index.html")) {
+      return route.fulfill({
+        status: 200,
+        contentType: "text/html; charset=utf-8",
+        body: PAGE_HTML,
+      });
+    }
+    if (pathname === "/api/v0/users/current") {
+      return route.fulfill({ json: { code: 0, msg: "", data: { biz_data: { token: "t" } } } });
+    }
+    if (pathname === "/api/v0/chat_session/create") {
+      return route.fulfill({
+        json: { code: 0, msg: "", data: { biz_data: { chat_session: { id: "sess-1" } } } },
+      });
+    }
+    if (pathname === "/api/v0/chat/create_pow_challenge") {
+      return route.fulfill({
+        json: {
+          code: 0,
+          data: {
+            biz_data: {
+              challenge: {
+                algorithm: "DeepSeekHashV1",
+                challenge: "powtarget",
+                salt: "salt",
+                expire_at: 1893456000,
+                difficulty: 1,
+                signature: "sig",
+              },
+            },
+          },
+        },
+      });
+    }
+    if (pathname === "/api/v0/chat/completion") {
+      state.bodies.push(JSON.parse(request.postData() || "{}"));
+      return route.fulfill({
+        status: 200,
+        headers: { "content-type": "text/event-stream" },
+        body: SSE_BODY,
+      });
+    }
+    return route.fulfill({ status: 404, body: "not found" });
+  });
+}
+
+async function useWebProvider(sw) {
+  await sw.evaluate(
+    () =>
+      new Promise((resolve) => {
+        chrome.storage.local.remove("apiKey", () => {
+          chrome.storage.sync.set({ apiProvider: "deepseek-web" }, resolve);
+        });
+      })
+  );
+}
+
+async function openPanel(page) {
+  await page.goto(TEST_PAGE, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector("#__dp-btn", { timeout: 15000 });
+  await page.click("#__dp-btn");
+  await page.waitForSelector("#__dp-panel.__dp-open");
+  await expect(page.locator("#__dp-input")).toBeEnabled({ timeout: 15000 });
+}
+
+async function waitQuickActions(page) {
+  // 快捷动作需登录态确认后才显示；deepseek-web 恒为已登录
+  await expect(page.locator("#__dp-quick-actions .__dp-quick-btn").first()).toBeVisible({
+    timeout: 15000,
+  });
+}
+
+test.describe("deepseek-web 思考通道常开", () => {
+  test('快捷动作 thinking:"off" → 上游仍收到 thinking_enabled:true', async ({
+    context,
+    page,
+    sw,
+  }) => {
+    const state = { bodies: [] };
+    await installWebRoutes(context, state);
+    await useWebProvider(sw);
+    await openPanel(page);
+    await waitQuickActions(page);
+
+    await page.locator("#__dp-quick-actions .__dp-quick-btn").first().click();
+
+    await expect(
+      page.locator("#__dp-chat .__dp-msg.__dp-assistant:not([data-msg-type]) .__dp-bubble-content")
+    ).toContainText("这是网页版回复。", { timeout: 30000 });
+
+    await expect.poll(() => state.bodies.length, { timeout: 10000 }).toBeGreaterThan(0);
+    expect(state.bodies[0].thinking_enabled).toBe(true);
+    // 思考确实走独立通道（正文不含推理片段）
+    expect(state.bodies[0].search_enabled).toBe(false);
+  });
+
+  test("普通输入（未设置 thinking）→ 上游同样 thinking_enabled:true", async ({
+    context,
+    page,
+    sw,
+  }) => {
+    const state = { bodies: [] };
+    await installWebRoutes(context, state);
+    await useWebProvider(sw);
+    await openPanel(page);
+
+    await page.fill("#__dp-input", "总结这个页面");
+    await page.click("#__dp-send");
+
+    await expect(
+      page.locator("#__dp-chat .__dp-msg.__dp-assistant:not([data-msg-type]) .__dp-bubble-content")
+    ).toContainText("这是网页版回复。", { timeout: 30000 });
+
+    await expect.poll(() => state.bodies.length, { timeout: 10000 }).toBeGreaterThan(0);
+    expect(state.bodies[0].thinking_enabled).toBe(true);
+  });
+});
+
+test.describe('API provider 的 thinking:"off" 行为不变', () => {
+  test('快捷动作 thinking:"off" → 请求体不注入「请一步步思考」', async ({
+    page,
+    sw,
+    setupMockApi,
+    mock,
+  }) => {
+    await setupMockApi({ reasoningLevel: "medium" });
+    await mock.config({ stream: true, failNext: false });
+    await openPanel(page);
+    await waitQuickActions(page);
+
+    await page.locator("#__dp-quick-actions .__dp-quick-btn").first().click();
+
+    await expect(
+      page.locator("#__dp-chat .__dp-msg.__dp-assistant:not([data-msg-type]) .__dp-bubble-content")
+    ).not.toBeEmpty({ timeout: 30000 });
+
+    const { requests } = await mock.requests();
+    const chat = requests.find(
+      (r) =>
+        r.url.includes("/chat/completions") &&
+        Array.isArray(r.body?.messages) &&
+        r.body.messages.some((m) => m.role === "system")
+    );
+    expect(chat).toBeTruthy();
+    expect(chat.body.messages[0].content).not.toContain("请一步步思考");
+    expect(sw.url()).toContain("chrome-extension://");
+  });
+});

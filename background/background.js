@@ -127,7 +127,10 @@ chrome.runtime.onConnect.addListener((port) => {
         try {
           await streamWebChat({
             prompt: mergeMessagesToPrompt(messages),
-            thinking: !disableThinking,
+            // 网页版始终开启原生思考通道：thinking_enabled:false 时 DeepSeek 不发 THINK 片段，
+            // 而是把推理直接写进正文 → 快捷动作的 thinking:"off" 会把 CoT 灌进回答气泡。
+            // 因此不受 disableThinking 影响（disableThinking 仅对 API provider 生效）。
+            thinking: true,
             onDelta: (text) => {
               try {
                 port.postMessage({ type: "chunk", text });
