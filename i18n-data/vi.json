@@ -258,13 +258,13 @@
     "message": "Ngôn ngữ"
   },
   "loginNoticeStep1": {
-    "message": "· Nhấp biểu tượng tiện ích → Tùy chọn → Nhập khóa API"
+    "message": "Nhấn Đăng nhập, tin nhắn sẽ tự động tiếp tục sau khi đăng nhập"
   },
   "loginNoticeStep2": {
-    "message": "· Hoặc lấy tại platform.deepseek.com"
+    "message": "Tin nhắn bị lỗi sẽ được gửi lại sau khi đăng nhập thành công"
   },
   "loginNoticeTitle": {
-    "message": "Yêu cầu khóa API DeepSeek"
+    "message": "Cần đăng nhập DeepSeek Web"
   },
   "maxContextDesc": {
     "message": "Độ dài tối đa của nội dung trang gửi đến AI"
@@ -562,5 +562,41 @@
   },
   "pdfNeedPermission": {
     "message": "Cần quyền truy cập PDF này"
+  },
+  "groupWebFeatures": {
+    "message": "WEB"
+  },
+  "webThinkingLabel": {
+    "message": "Suy nghĩ sâu"
+  },
+  "webThinkingDesc": {
+    "message": "Dùng kênh suy luận gốc của mô hình"
+  },
+  "webSearchLabel": {
+    "message": "Tìm kiếm web"
+  },
+  "webSearchDesc": {
+    "message": "Tìm kiếm web trước khi trả lời"
+  },
+  "webLoginAction": {
+    "message": "Đăng nhập"
+  },
+  "attachButton": {
+    "message": "Thêm tệp đính kèm"
+  },
+  "attachRemove": {
+    "message": "Xóa"
+  },
+  "attachTooLarge": {
+    "message": "Tệp vượt quá 20 MB: $1"
+  },
+  "attachTooMany": {
+    "message": "Tối đa 5 tệp đính kèm mỗi tin nhắn"
+  },
+  "attachUploading": {
+    "message": "Đang tải tệp đính kèm $1/$2: $3"
+  },
+  "attachUploadFailed": {
+    "message": "Tải tệp đính kèm thất bại: $1"
   }
 }

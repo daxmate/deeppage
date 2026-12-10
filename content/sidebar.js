@@ -188,14 +188,19 @@ function createChatPanel() {
     </div>
     <div id="__dp-quick-actions" class="__dp-hidden"></div>
     <div id="__dp-login-notice" class="__dp-hidden">
-      <div>${t("loginNoticeTitle")}</div>
-      <div class="__dp-small">
-        ${t("loginNoticeStep1")}<br>
-        ${t("loginNoticeStep2")}
-      </div>
+      <div id="__dp-login-notice-title">${t("loginNoticeTitle")}</div>
+      <div class="__dp-small">${t("loginNoticeStep1")}</div>
+      <button id="__dp-login-btn" type="button">${t("webLoginAction")}</button>
     </div>
     <div id="__dp-chat"></div>
+    <div id="__dp-toolbar">
+      <button id="__dp-think-toggle" class="__dp-tool-btn" type="button" aria-pressed="true">${t("webThinkingLabel")}</button>
+      <button id="__dp-search-toggle" class="__dp-tool-btn" type="button" aria-pressed="false">${t("webSearchLabel")}</button>
+    </div>
+    <div id="__dp-attach-list" class="__dp-hidden"></div>
     <div id="__dp-input-row">
+      <button id="__dp-attach" type="button" title="${t("attachButton")}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
+      <input id="__dp-file-input" type="file" multiple accept="image/*,.pdf,.doc,.docx,.txt,.md,.csv,.xls,.xlsx,.ppt,.pptx" style="display:none" />
       <button id="__dp-new-btn" title="${t("newChatShort") || "New"}">${iconNew(16)}</button>
       <textarea id="__dp-input" placeholder="${t("inputPlaceholder")}" rows="1"></textarea>
       <button id="__dp-send">${iconSend(16)}</button>
@@ -427,9 +432,14 @@ function togglePanel() {
 
     loadQuickActionsFromStorage();
     chrome.runtime.sendMessage({ action: "checkLogin" }, (resp) => {
-      showLoginNotice(!resp?.loggedIn);
-      if (resp?.loggedIn) {
+      const loggedIn = !!resp?.loggedIn;
+      showLoginNotice(!loggedIn);
+      if (loggedIn) {
         document.getElementById("__dp-quick-actions").classList.remove("__dp-hidden");
+      } else if (!_loginPromptShown) {
+        // 打开面板时未登录：自动弹一次登录小窗
+        _loginPromptShown = true;
+        promptWebLogin();
       }
     });
 
@@ -924,6 +934,18 @@ function createButton() {
       this.style.height = Math.min(this.scrollHeight, 120) + "px";
     });
 
+    // 网页版开关 + 附件 + 登录按钮
+    initWebToggles();
+    initAttachments();
+    const loginBtn = document.getElementById("__dp-login-btn");
+    if (loginBtn) loginBtn.addEventListener("click", promptWebLogin);
+    if (!window.__dpWebLoginListener) {
+      window.__dpWebLoginListener = true;
+      chrome.runtime.onMessage.addListener((msg) => {
+        if (msg && msg.action === "webLoginSuccess") onWebLoginSuccess();
+      });
+    }
+
     // 选中文本浮动提问按钮
     createSelBtn();
     // 触发：鼠标松开时若选中有效文本则显示按钮（面板/按钮自身不触发）
@@ -950,5 +972,147 @@ function updateProviderIcon(btn) {
     const label = (PROVIDER_LABELS && PROVIDER_LABELS[provider]) || provider;
     btn.innerHTML = providerIconHtml(provider);
     btn.title = `DeepPage — ${label} · ${model}`;
+  });
+}
+
+// ===== 网页版开关（设置页 / 对话框共用 storage.sync） =====
+function updateWebToggleButtons() {
+  const think = document.getElementById("__dp-think-toggle");
+  const search = document.getElementById("__dp-search-toggle");
+  if (think) {
+    think.classList.toggle("on", _webThinking);
+    think.setAttribute("aria-pressed", String(_webThinking));
+  }
+  if (search) {
+    search.classList.toggle("on", _webSearch);
+    search.setAttribute("aria-pressed", String(_webSearch));
+  }
+}
+
+function onWebToggleChanged(changes, area) {
+  if (area !== "sync") return;
+  if (changes.webThinkingEnabled) _webThinking = changes.webThinkingEnabled.newValue !== false;
+  if (changes.webSearchEnabled) _webSearch = changes.webSearchEnabled.newValue === true;
+  updateWebToggleButtons();
+}
+
+function initWebToggles() {
+  chrome.storage.sync.get(["webThinkingEnabled", "webSearchEnabled"], (result) => {
+    _webThinking = result.webThinkingEnabled !== false;
+    _webSearch = result.webSearchEnabled === true;
+    updateWebToggleButtons();
+  });
+  const think = document.getElementById("__dp-think-toggle");
+  const search = document.getElementById("__dp-search-toggle");
+  if (think) {
+    think.addEventListener("click", () => {
+      _webThinking = !_webThinking;
+      updateWebToggleButtons();
+      chrome.storage.sync.set({ webThinkingEnabled: _webThinking });
+    });
+  }
+  if (search) {
+    search.addEventListener("click", () => {
+      _webSearch = !_webSearch;
+      updateWebToggleButtons();
+      chrome.storage.sync.set({ webSearchEnabled: _webSearch });
+    });
+  }
+  chrome.storage.onChanged.addListener(onWebToggleChanged);
+}
+
+// ===== 附件（回形针 + 多选 + chips） =====
+const ATTACH_LIMIT = 5;
+const ATTACH_MAX_BYTES = 20 * 1024 * 1024;
+
+function initAttachments() {
+  const btn = document.getElementById("__dp-attach");
+  const input = document.getElementById("__dp-file-input");
+  if (!btn || !input) return;
+  btn.addEventListener("click", () => input.click());
+  input.addEventListener("change", async () => {
+    const files = [...input.files];
+    input.value = "";
+    await addAttachments(files);
+  });
+}
+
+async function addAttachments(files) {
+  for (const file of files) {
+    if (pendingAttachments.length >= ATTACH_LIMIT) {
+      toastError(t("attachTooMany"));
+      break;
+    }
+    if (file.size > ATTACH_MAX_BYTES) {
+      toastError(t("attachTooLarge", file.name));
+      continue;
+    }
+    const dataB64 = await fileToBase64(file);
+    if (!dataB64) continue;
+    pendingAttachments.push({
+      name: file.name,
+      mime: file.type || "application/octet-stream",
+      size: file.size,
+      dataB64,
+    });
+  }
+  renderAttachmentChips();
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const raw = String(reader.result || "");
+      const comma = raw.indexOf(",");
+      resolve(comma === -1 ? "" : raw.slice(comma + 1));
+    };
+    reader.onerror = () => resolve("");
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderAttachmentChips() {
+  const list = document.getElementById("__dp-attach-list");
+  if (!list) return;
+  list.innerHTML = "";
+  if (!pendingAttachments.length) {
+    list.classList.add("__dp-hidden");
+    return;
+  }
+  list.classList.remove("__dp-hidden");
+  pendingAttachments.forEach((att, index) => {
+    const chip = document.createElement("span");
+    chip.className = "__dp-attach-chip";
+    const name = document.createElement("span");
+    name.className = "__dp-attach-name";
+    name.textContent = att.name;
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "__dp-attach-remove";
+    remove.title = t("attachRemove");
+    remove.textContent = "×";
+    remove.addEventListener("click", () => {
+      pendingAttachments.splice(index, 1);
+      renderAttachmentChips();
+    });
+    chip.appendChild(name);
+    chip.appendChild(remove);
+    list.appendChild(chip);
+  });
+}
+
+// 登录成功：隐藏提示 → 自动重发一次刚才失败的消息
+function onWebLoginSuccess() {
+  showLoginNotice(false);
+  const quick = document.getElementById("__dp-quick-actions");
+  if (quick) quick.classList.remove("__dp-hidden");
+  if (!_pendingRetry) return;
+  const pending = _pendingRetry;
+  _pendingRetry = null;
+  sendMessage({
+    prompt: pending.text,
+    thinking: pending.thinking,
+    attachments: pending.attachments,
   });
 }

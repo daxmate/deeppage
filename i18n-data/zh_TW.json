@@ -258,13 +258,13 @@
     "message": "語言"
   },
   "loginNoticeStep1": {
-    "message": "· 點擊擴充功能圖示 → 選項 → 輸入 API Key"
+    "message": "點擊登入，登入後自動繼續"
   },
   "loginNoticeStep2": {
-    "message": "· 或前往 platform.deepseek.com 取得"
+    "message": "登入成功後會重新傳送剛才的訊息"
   },
   "loginNoticeTitle": {
-    "message": "需要設定 DeepSeek API Key"
+    "message": "需要登入 DeepSeek 網頁版"
   },
   "maxContextDesc": {
     "message": "發送給 AI 的頁面正文最大字元數，超出部分將被截斷"
@@ -562,5 +562,41 @@
   },
   "pdfNeedPermission": {
     "message": "需要存取該 PDF 的權限"
+  },
+  "groupWebFeatures": {
+    "message": "網頁"
+  },
+  "webThinkingLabel": {
+    "message": "深度思考"
+  },
+  "webThinkingDesc": {
+    "message": "使用模型原生推理通道"
+  },
+  "webSearchLabel": {
+    "message": "聯網搜尋"
+  },
+  "webSearchDesc": {
+    "message": "回答前先聯網搜尋"
+  },
+  "webLoginAction": {
+    "message": "登入"
+  },
+  "attachButton": {
+    "message": "新增附件"
+  },
+  "attachRemove": {
+    "message": "移除"
+  },
+  "attachTooLarge": {
+    "message": "檔案超過 20MB：$1"
+  },
+  "attachTooMany": {
+    "message": "每則訊息最多 5 個附件"
+  },
+  "attachUploading": {
+    "message": "正在上傳附件 $1/$2：$3"
+  },
+  "attachUploadFailed": {
+    "message": "附件上傳失敗：$1"
   }
 }

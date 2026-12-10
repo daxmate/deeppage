@@ -46,7 +46,7 @@
   <div class="settings-group">
     <div class="settings-group-title"><span id="l10n-groupConnection">CONNECTION</span></div>
     <div class="settings-card">
-      <div class="settings-row">
+      <div class="settings-row" style="display:none">
         <div>
           <div class="settings-row-label"><span id="l10n-apiProviderLabel">API Provider</span></div>
           <div class="settings-row-desc"><span id="l10n-apiProviderHint">Choose your AI provider</span></div>
@@ -55,7 +55,7 @@
           <select id="apiProvider" style="min-width:180px"></select>
         </div>
       </div>
-      <div class="settings-row" id="api-custom-type-section" style="display:none">
+      <div class="settings-row" id="api-custom-type-section" style="display:none" hidden>
         <div>
           <div class="settings-row-label"><span id="l10n-apiTypeLabel">API Format</span></div>
           <div class="settings-row-desc"><span id="l10n-apiTypeDesc">OpenAI-compatible or Anthropic format</span></div>
@@ -71,6 +71,46 @@
   </div>
 
   <div class="settings-group">
+    <div class="settings-group-title"><span id="l10n-groupWebFeatures">WEB</span></div>
+    <div class="settings-card">
+      <div class="settings-row" id="web-login-row">
+        <div>
+          <div class="settings-row-label"><span id="l10n-webLoginStatus">Login status</span></div>
+          <div class="settings-row-desc"><span id="l10n-webNoKeyNeeded">No API key needed</span></div>
+        </div>
+        <div class="settings-row-control" style="display:flex;align-items:center;gap:8px">
+          <button id="webLoginBtn" class="btn-test"><span id="l10n-webLoginAction">Login</span></button>
+          <span id="webLoginResult"></span>
+        </div>
+      </div>
+      <div class="settings-row">
+        <div>
+          <div class="settings-row-label"><span id="l10n-webThinkingLabel">Deep Thinking</span></div>
+          <div class="settings-row-desc"><span id="l10n-webThinkingDesc">Use the model's native reasoning channel</span></div>
+        </div>
+        <div class="settings-row-control">
+          <label class="toggle-switch">
+            <input type="checkbox" id="web-thinking-toggle" checked />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+      <div class="settings-row">
+        <div>
+          <div class="settings-row-label"><span id="l10n-webSearchLabel">Web Search</span></div>
+          <div class="settings-row-desc"><span id="l10n-webSearchDesc">Let DeepSeek search the web before answering</span></div>
+        </div>
+        <div class="settings-row-control">
+          <label class="toggle-switch">
+            <input type="checkbox" id="web-search-toggle" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="settings-group" id="api-endpoint-group" style="display:none">
     <div class="settings-group-title"><span id="l10n-groupEndpoint">ENDPOINT</span></div>
     <div class="settings-card">
       <div class="settings-row">
@@ -89,16 +129,6 @@
         </div>
         <div class="settings-row-control">
           <input type="password" id="apiKey" placeholder="sk-..." autocomplete="off" style="width:220px" />
-        </div>
-      </div>
-      <div class="settings-row" id="web-login-row" style="display:none">
-        <div>
-          <div class="settings-row-label"><span id="l10n-webLoginStatus">Login status</span></div>
-          <div class="settings-row-desc"><span id="l10n-webNoKeyNeeded">No API key needed</span></div>
-        </div>
-        <div class="settings-row-control" style="display:flex;align-items:center;gap:8px">
-          <button id="webLoginBtn" class="btn-test"><span id="l10n-webLoginCheck">Check login</span></button>
-          <span id="webLoginResult"></span>
         </div>
       </div>
       <div class="settings-row">
@@ -132,7 +162,7 @@
   <div class="settings-group">
     <div class="settings-group-title"><span id="l10n-groupParameters">REQUEST PARAMETERS</span></div>
     <div class="settings-card">
-      <div class="settings-row">
+      <div class="settings-row" id="stream-output-row" style="display:none">
         <div>
           <div class="settings-row-label"><span id="l10n-streamOutputLabel">Streaming Output</span></div>
           <div class="settings-row-desc"><span id="l10n-streamOutputDesc">Stream tokens as they are generated. Turn off for APIs that only support non-streaming responses</span></div>
@@ -144,7 +174,7 @@
           </label>
         </div>
       </div>
-      <div class="settings-row">
+      <div class="settings-row" id="temperature-row" style="display:none">
         <div>
           <div class="settings-row-label"><span id="l10n-temperatureLabel">Temperature</span></div>
           <div class="settings-row-desc"><span id="l10n-temperatureDesc">Controls randomness of output</span></div>
@@ -154,7 +184,7 @@
           <div class="range-labels"><span id="temperature-value">1.0</span><span>2</span></div>
         </div>
       </div>
-      <div class="settings-row">
+      <div class="settings-row" id="max-tokens-row" style="display:none">
         <div>
           <div class="settings-row-label"><span id="l10n-maxTokensLabel">Max Tokens</span></div>
           <div class="settings-row-desc"><span id="l10n-maxTokensDesc">Maximum tokens per response</span></div>
@@ -188,7 +218,7 @@
   </div>
 
   <!-- ===== Advanced Parameters ===== -->
-  <div class="settings-group">
+  <div class="settings-group" id="advanced-group" style="display:none">
     <button id="advanced-toggle" type="button" class="settings-group-title" style="cursor:pointer;border:none;background:none;width:100%;text-align:left;display:flex;align-items:center;gap:6px;padding:0;font-size:12px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px">
       <span id="advanced-arrow">▶</span> <span id="l10n-groupAdvanced">ADVANCED PARAMETERS</span>
     </button>

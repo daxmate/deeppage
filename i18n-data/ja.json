@@ -258,13 +258,13 @@
     "message": "言語"
   },
   "loginNoticeStep1": {
-    "message": "· 拡張機能アイコン → オプション → APIキーを入力"
+    "message": "ログインをクリックすると、ログイン後に自動で続行します"
   },
   "loginNoticeStep2": {
-    "message": "· または platform.deepseek.com で取得"
+    "message": "ログイン成功後、失敗したメッセージを再送します"
   },
   "loginNoticeTitle": {
-    "message": "DeepSeek API キーが必要です"
+    "message": "DeepSeek ウェブ版へのログインが必要です"
   },
   "maxContextDesc": {
     "message": "AI に送るページ本文の最大文字数。超えた分は切り捨てられます"
@@ -562,5 +562,41 @@
   },
   "pdfNeedPermission": {
     "message": "この PDF へのアクセス権限が必要です"
+  },
+  "groupWebFeatures": {
+    "message": "WEB"
+  },
+  "webThinkingLabel": {
+    "message": "深い思考"
+  },
+  "webThinkingDesc": {
+    "message": "モデル本来の推論チャネルを使用"
+  },
+  "webSearchLabel": {
+    "message": "ウェブ検索"
+  },
+  "webSearchDesc": {
+    "message": "回答前にウェブ検索を実行"
+  },
+  "webLoginAction": {
+    "message": "ログイン"
+  },
+  "attachButton": {
+    "message": "添付ファイルを追加"
+  },
+  "attachRemove": {
+    "message": "削除"
+  },
+  "attachTooLarge": {
+    "message": "ファイルが 20MB を超えています：$1"
+  },
+  "attachTooMany": {
+    "message": "1 メッセージにつき最大 5 個の添付ファイル"
+  },
+  "attachUploading": {
+    "message": "添付ファイルをアップロード中 $1/$2：$3"
+  },
+  "attachUploadFailed": {
+    "message": "添付ファイルのアップロードに失敗しました：$1"
   }
 }

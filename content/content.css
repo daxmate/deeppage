@@ -1247,3 +1247,123 @@
     transition: none !important;
   }
 }
+
+
+/* ===== 网页版工具栏（深度思考 / 联网搜索） ===== */
+#__dp-toolbar {
+  display: flex !important;
+  gap: 6px !important;
+  padding: 8px 12px 0 !important;
+  background: var(--dp-input-row-bg) !important;
+  flex-shrink: 0 !important;
+}
+#__dp-toolbar .__dp-tool-btn {
+  border: 1px solid var(--dp-input-border) !important;
+  background: var(--dp-input-bg) !important;
+  color: var(--dp-input-text) !important;
+  border-radius: 14px !important;
+  padding: 4px 10px !important;
+  font-size: 12px !important;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+#__dp-toolbar .__dp-tool-btn.on {
+  background: #4a6cf7 !important;
+  border-color: #4a6cf7 !important;
+  color: #fff !important;
+}
+#__dp-toolbar .__dp-tool-btn:hover {
+  border-color: #4a6cf7 !important;
+}
+
+/* ===== 附件 chips ===== */
+#__dp-attach-list {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  padding: 6px 12px 0 !important;
+  background: var(--dp-input-row-bg) !important;
+  flex-shrink: 0 !important;
+}
+#__dp-attach-list.__dp-hidden {
+  display: none !important;
+}
+.__dp-attach-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  max-width: 100% !important;
+  padding: 2px 6px 2px 10px !important;
+  border-radius: 12px !important;
+  background: var(--dp-quick-actions-bg) !important;
+  border: 1px solid var(--dp-quick-actions-border) !important;
+  color: var(--dp-text) !important;
+  font-size: 12px !important;
+}
+.__dp-attach-name {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  max-width: 180px !important;
+}
+.__dp-attach-remove {
+  border: none !important;
+  background: none !important;
+  color: inherit !important;
+  cursor: pointer;
+  font-size: 14px !important;
+  line-height: 1 !important;
+  padding: 0 2px !important;
+}
+#__dp-attach {
+  background: none !important;
+  border: 1px solid var(--dp-new-btn-border) !important;
+  border-radius: 50% !important;
+  width: 36px !important;
+  height: 36px !important;
+  cursor: pointer;
+  color: var(--dp-new-btn-text) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+#__dp-attach:hover {
+  color: #6b8aff !important;
+  border-color: #4a6cf7 !important;
+}
+
+/* 气泡内附件文件名列表 */
+.__dp-attach-files {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  margin-bottom: 4px !important;
+  font-size: 12px !important;
+  opacity: 0.8 !important;
+}
+.__dp-attach-file::before {
+  content: "📎 " !important;
+}
+
+/* 附件上传进度行 */
+.__dp-upload-status {
+  padding: 4px 12px !important;
+  font-size: 12px !important;
+  color: var(--dp-history-meta-color) !important;
+}
+
+/* 登录提示按钮 */
+#__dp-login-btn {
+  margin-top: 10px !important;
+  padding: 6px 18px !important;
+  border: none !important;
+  border-radius: 6px !important;
+  background: #4a6cf7 !important;
+  color: #fff !important;
+  font-size: 13px !important;
+  cursor: pointer;
+}
+#__dp-login-btn:hover {
+  background: #3b5de7 !important;
+}

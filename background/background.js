@@ -6,6 +6,109 @@
 import { API_PROVIDER_MAP as API_PROVIDERS } from "../js/providers.js";
 import { probeWebLogin, streamWebChat } from "./deepseek-web.js";
 
+// ===== 网页版登录小窗（SW 内单例） =====
+const WEB_LOGIN_URL = "https://chat.deepseek.com/";
+const WEB_LOGIN_POLL_MS = 2000;
+const WEB_LOGIN_TIMEOUT_MS = 5 * 60 * 1000;
+let webLoginWindowId = null;
+let webLoginPollTimer = null;
+let loginProbeImpl = probeWebLogin;
+
+// 测试钩子：允许替换登录探测实现（不改变生产默认路径）
+globalThis.__DP_WEBLOGIN_TEST__ = {
+  setProbe(fn) {
+    loginProbeImpl = fn || probeWebLogin;
+  },
+  open: () => openWebLogin(),
+};
+
+function stopWebLoginPolling() {
+  if (webLoginPollTimer) globalThis.clearInterval(webLoginPollTimer);
+  webLoginPollTimer = null;
+}
+
+async function probeLoginSafe() {
+  try {
+    return await loginProbeImpl();
+  } catch {
+    return { ok: false };
+  }
+}
+
+async function openWebLogin() {
+  // 重复调用：复用/聚焦已开的登录窗，不叠加
+  if (webLoginWindowId !== null) {
+    try {
+      await chrome.windows.update(webLoginWindowId, { focused: true });
+      return { ok: true, reused: true };
+    } catch {
+      webLoginWindowId = null;
+    }
+  }
+  const current = await probeLoginSafe();
+  if (current && current.ok) return { ok: true, already: true };
+
+  const win = await chrome.windows.create({
+    url: WEB_LOGIN_URL,
+    type: "popup",
+    width: 480,
+    height: 760,
+  });
+  webLoginWindowId = win && win.id !== undefined ? win.id : null;
+  if (webLoginWindowId === null) return { ok: false, error: "NO_WINDOW" };
+  startWebLoginPolling(webLoginWindowId);
+  return { ok: true, started: true };
+}
+
+// runtime.sendMessage 只到扩展页面；内容脚本需要 tabs.sendMessage
+async function broadcastWebLoginSuccess() {
+  try {
+    chrome.runtime.sendMessage({ action: "webLoginSuccess" });
+  } catch {
+    // 没有扩展页面接收端时忽略
+  }
+  try {
+    const tabs = await chrome.tabs.query({});
+    for (const tab of tabs) {
+      if (tab.id === undefined || tab.id === null) continue;
+      try {
+        chrome.tabs.sendMessage(tab.id, { action: "webLoginSuccess" }).catch(() => {});
+      } catch {
+        // 页面无内容脚本（如 chrome://）时忽略
+      }
+    }
+  } catch {
+    // ignore
+  }
+}
+
+function startWebLoginPolling(windowId) {
+  stopWebLoginPolling();
+  const startedAt = Date.now();
+  webLoginPollTimer = globalThis.setInterval(async () => {
+    if (webLoginWindowId !== windowId) return stopWebLoginPolling();
+    if (Date.now() - startedAt > WEB_LOGIN_TIMEOUT_MS) return stopWebLoginPolling();
+    const result = await probeLoginSafe();
+    if (!(result && result.ok)) return;
+    stopWebLoginPolling();
+    webLoginWindowId = null;
+    try {
+      await chrome.windows.remove(windowId);
+    } catch {
+      // 窗口已被用户关闭
+    }
+    broadcastWebLoginSuccess();
+  }, WEB_LOGIN_POLL_MS);
+}
+
+// 用户手动关窗 → 停止轮询
+chrome.windows.onRemoved.addListener((id) => {
+  if (id === webLoginWindowId) {
+    webLoginWindowId = null;
+    stopWebLoginPolling();
+  }
+});
+
 const API_PATHS = {
   openai: "/chat/completions",
   anthropic: "/messages",
@@ -184,6 +287,9 @@ async function getSettings() {
     "stopSequences",
     "reasoningLevel",
     "customSystemPrompt",
+    // 网页版开关
+    "webThinkingEnabled",
+    "webSearchEnabled",
   ]);
   // 🔒 API Key 仅保存在本地（chrome.storage.local），不随账号云端同步
   const local = await chrome.storage.local.get(["apiKey", "deepseekApiKey"]);
@@ -220,6 +326,9 @@ async function getSettings() {
     stopSequences: result.stopSequences,
     reasoningLevel: result.reasoningLevel,
     customSystemPrompt: result.customSystemPrompt,
+    // 网页版开关默认：深度思考开、联网搜索关
+    webThinkingEnabled: result.webThinkingEnabled !== false,
+    webSearchEnabled: result.webSearchEnabled === true,
   };
 }
 
@@ -247,6 +356,8 @@ chrome.runtime.onConnect.addListener((port) => {
         stopSequences,
         reasoningLevel,
         customSystemPrompt,
+        webThinkingEnabled,
+        webSearchEnabled,
       } = settings;
       let systemPrompt = msg.pageContext
         ? `你是一个网页助手。用户正在浏览以下网页，请根据网页内容回答问题。\n\n标题: ${msg.pageContext.title}\nURL: ${msg.pageContext.url}\n\n网页全文：\n${msg.pageContext.text}`
@@ -279,14 +390,27 @@ chrome.runtime.onConnect.addListener((port) => {
       if (apiType === "deepseek-web") {
         const controller = new AbortController();
         port.onDisconnect.addListener(() => controller.abort());
+        // 快捷动作仍可强制关闭深度思考（thinking:"off"）；否则跟随面板/设置页开关
+        const webThinking = msg.thinking === "off" ? false : (msg.thinkingOn ?? webThinkingEnabled);
+        const webSearch = msg.searchOn ?? webSearchEnabled;
+        let uploadPhase = Array.isArray(msg.attachments) && msg.attachments.length > 0;
+        let uploadingName = "";
         try {
           await streamWebChat({
             prompt: mergeMessagesToPrompt(messages),
-            // 网页版始终开启原生思考通道：thinking_enabled:false 时 DeepSeek 不发 THINK 片段，
-            // 而是把推理直接写进正文 → 快捷动作的 thinking:"off" 会把 CoT 灌进回答气泡。
-            // 因此不受 disableThinking 影响（disableThinking 仅对 API provider 生效）。
-            thinking: true,
+            thinking: webThinking,
+            search: webSearch,
+            files: Array.isArray(msg.attachments) ? msg.attachments : [],
+            onUploadStatus: ({ index, total, name }) => {
+              uploadingName = name;
+              try {
+                port.postMessage({ type: "upload_status", index, total, name });
+              } catch {
+                controller.abort();
+              }
+            },
             onDelta: (text) => {
+              uploadPhase = false;
               try {
                 port.postMessage({ type: "chunk", text });
               } catch {
@@ -294,6 +418,7 @@ chrome.runtime.onConnect.addListener((port) => {
               }
             },
             onThinking: (text) => {
+              uploadPhase = false;
               try {
                 port.postMessage({ type: "reasoning_chunk", text });
               } catch {
@@ -309,7 +434,11 @@ chrome.runtime.onConnect.addListener((port) => {
           }
         } catch (err) {
           try {
-            port.postMessage({ type: "error", text: err.code || err.message });
+            const text =
+              uploadPhase && uploadingName
+                ? "ATTACH_UPLOAD_FAILED|" + uploadingName
+                : err.code || err.message;
+            port.postMessage({ type: "error", text });
           } catch {
             // 面板已关闭：忽略
           }
@@ -431,10 +560,20 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         });
       return true;
     case "checkLogin":
-      getSettings().then(({ apiKey, apiType }) =>
-        // 网页版免 Key：面板不做登录门禁，未登录时由发送流程返回 LOGIN_REQUIRED
-        sendResponse({ loggedIn: apiType === "deepseek-web" ? true : !!apiKey })
-      );
+      getSettings().then(async ({ apiKey, apiType }) => {
+        if (apiType === "deepseek-web") {
+          // 面板打开即需知道真实登录态（未登录会自动弹登录小窗）
+          const probe = await probeLoginSafe();
+          sendResponse({ loggedIn: !!(probe && probe.ok) });
+        } else {
+          sendResponse({ loggedIn: !!apiKey });
+        }
+      });
+      return true;
+    case "openWebLogin":
+      openWebLogin()
+        .then(sendResponse)
+        .catch((err) => sendResponse({ ok: false, error: err.message }));
       return true;
     case "webProviderProbe":
       probeWebLogin()

@@ -258,13 +258,13 @@
     "message": "Language"
   },
   "loginNoticeStep1": {
-    "message": "· Click extension icon → Options → Enter API Key"
+    "message": "Click Login; the message continues automatically after sign-in"
   },
   "loginNoticeStep2": {
-    "message": "· Or get one at platform.deepseek.com"
+    "message": "The failed message will be resent once you are signed in"
   },
   "loginNoticeTitle": {
-    "message": "DeepSeek API Key Required"
+    "message": "Log in to DeepSeek Web"
   },
   "maxContextDesc": {
     "message": "Page text truncation length in characters sent to the AI"
@@ -562,5 +562,41 @@
   },
   "pdfNeedPermission": {
     "message": "Permission to access this PDF is required"
+  },
+  "groupWebFeatures": {
+    "message": "WEB"
+  },
+  "webThinkingLabel": {
+    "message": "Deep Thinking"
+  },
+  "webThinkingDesc": {
+    "message": "Use the model's native reasoning channel"
+  },
+  "webSearchLabel": {
+    "message": "Web Search"
+  },
+  "webSearchDesc": {
+    "message": "Let DeepSeek search the web before answering"
+  },
+  "webLoginAction": {
+    "message": "Login"
+  },
+  "attachButton": {
+    "message": "Add attachment"
+  },
+  "attachRemove": {
+    "message": "Remove"
+  },
+  "attachTooLarge": {
+    "message": "File exceeds 20 MB: $1"
+  },
+  "attachTooMany": {
+    "message": "Up to 5 attachments per message"
+  },
+  "attachUploading": {
+    "message": "Uploading attachment $1/$2: $3"
+  },
+  "attachUploadFailed": {
+    "message": "Attachment upload failed: $1"
   }
 }

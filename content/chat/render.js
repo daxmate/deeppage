@@ -39,6 +39,19 @@ function addMsg(role, text, extra) {
     });
   }
 
+  // 附件文件名列表（仅展示，历史持久化仍按纯文本保存）
+  if (extra && Array.isArray(extra.attachments) && extra.attachments.length) {
+    const fileList = document.createElement("div");
+    fileList.className = "__dp-attach-files";
+    extra.attachments.forEach((name) => {
+      const item = document.createElement("div");
+      item.className = "__dp-attach-file";
+      item.textContent = name;
+      fileList.appendChild(item);
+    });
+    bubble.appendChild(fileList);
+  }
+
   // 正文内容
   const contentEl = document.createElement("div");
   contentEl.className = "__dp-bubble-content";
@@ -88,6 +101,7 @@ function addMsg(role, text, extra) {
   scrollChat();
   // 消息变化后同步 header 按钮可用状态
   updateHeaderButtons();
+  return div;
 }
 
 // ===== 消息删除 =====

@@ -17,7 +17,22 @@ async function sendMessage(opts = {}) {
     input.style.height = "auto";
   }
 
-  addMsg("user", text);
+  // 附件只随本次发送；快捷动作不带附件
+  const attachments = isDirect
+    ? Array.isArray(opts.attachments)
+      ? opts.attachments.map((a) => ({ name: a.name, mime: a.mime, dataB64: a.dataB64 }))
+      : []
+    : pendingAttachments.map((a) => ({ name: a.name, mime: a.mime, dataB64: a.dataB64 }));
+  const attachmentNames = attachments.map((a) => a.name);
+  const userDiv = addMsg(
+    "user",
+    text,
+    attachmentNames.length ? { attachments: attachmentNames } : undefined
+  );
+  if (!isDirect && pendingAttachments.length) {
+    pendingAttachments = [];
+    renderAttachmentChips();
+  }
   showLoading();
 
   chatHistory.push({ role: "user", content: text });
@@ -200,7 +215,9 @@ async function sendMessage(opts = {}) {
       }
 
       port.onMessage.addListener((resp) => {
-        if (resp.type === "reasoning_chunk") {
+        if (resp.type === "upload_status") {
+          showUploadStatus(resp);
+        } else if (resp.type === "reasoning_chunk") {
           reasoningText += resp.text;
           if (!hasThinking) {
             hasThinking = true;
@@ -254,6 +271,7 @@ async function sendMessage(opts = {}) {
           scheduleRender(contentEl);
           if (wasAtBottom) scrollChat();
         } else if (resp.type === "done") {
+          removeUploadStatus();
           // 兜底：仅思考无正文也要把状态切到 done
           if (hasThinking) markThinkingDone();
           // 添加复制按钮
@@ -302,6 +320,7 @@ async function sendMessage(opts = {}) {
           }
           resolve({ fullText, reasoningText });
         } else if (resp.type === "error") {
+          removeUploadStatus();
           // 出错时也 flush 已收到的内容（保留部分回复），再 reject
           if (assistantBubble && assistantBubble.__content) {
             flushRender(assistantBubble.__content);
@@ -311,7 +330,15 @@ async function sendMessage(opts = {}) {
       });
 
       // 发送请求
-      port.postMessage({ action: "chat", pageContext, chatHistory, thinking: opts.thinking });
+      port.postMessage({
+        action: "chat",
+        pageContext,
+        chatHistory,
+        thinking: opts.thinking,
+        attachments,
+        thinkingOn: _webThinking,
+        searchOn: _webSearch,
+      });
     });
 
     const respData = await fullTextPromise;
@@ -335,25 +362,46 @@ async function sendMessage(opts = {}) {
     _sending = false;
   } catch (err) {
     _sending = false;
+    removeUploadStatus();
     // 移除 loading
     const loading = document.querySelector(".__dp-loading");
     if (loading) loading.remove();
+    chatHistory.pop();
+
+    if (err.message === "LOGIN_REQUIRED") {
+      // 未登录：撤掉这条用户消息，弹出登录小窗；登录成功后整条重发一次
+      if (userDiv) {
+        const ref = userDiv._dpMsgRef;
+        if (ref) {
+          const ci = currentMessages.indexOf(ref);
+          if (ci !== -1) currentMessages.splice(ci, 1);
+        }
+        userDiv.remove();
+        updateHeaderButtons();
+      }
+      _pendingRetry = { text, thinking: opts.thinking, attachments };
+      showLoginNotice(true);
+      promptWebLogin();
+      return;
+    }
 
     // 网页版（deepseek-web）错误码 → 界面文案；其余错误原样显示
     const webErrorKeys = {
-      LOGIN_REQUIRED: "webLoginExpired",
       NO_TAB: "webErrorNoTab",
       POW_FAILED: "webErrorPowFailed",
     };
-    const errMsg =
-      err.message === "NO_API_KEY"
+    const attachFailed = String(err.message || "").startsWith("ATTACH_UPLOAD_FAILED|")
+      ? String(err.message).slice("ATTACH_UPLOAD_FAILED|".length)
+      : "";
+    const errMsg = attachFailed
+      ? t("attachUploadFailed", attachFailed)
+      : err.message === "NO_API_KEY"
         ? t("errorNoApiKey")
         : webErrorKeys[err.message]
           ? t(webErrorKeys[err.message])
           : err.message;
     addMsg("assistant", errMsg, { icon: iconError(14) });
     if (err.message === "NO_API_KEY") showLoginNotice(true);
-    chatHistory.pop();
   }
 }
 
@@ -393,5 +441,33 @@ async function generateTitleAsync() {
   } catch (e) {
     // 静默降级：保留 saveCurrentMessages 里的 50 字截断标题
     console.warn("[DeepPage] title generation failed:", e);
+  }
+}
+
+// ===== 附件上传进度 / 登录触发 =====
+function showUploadStatus({ index, total, name }) {
+  const chat = document.getElementById("__dp-chat");
+  if (!chat) return;
+  let el = document.getElementById("__dp-upload-status");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "__dp-upload-status";
+    el.className = "__dp-upload-status";
+    chat.appendChild(el);
+  }
+  el.textContent = t("attachUploading", index, total, name);
+  scrollChat();
+}
+
+function removeUploadStatus() {
+  const el = document.getElementById("__dp-upload-status");
+  if (el) el.remove();
+}
+
+function promptWebLogin() {
+  try {
+    chrome.runtime.sendMessage({ action: "openWebLogin" });
+  } catch {
+    // 扩展上下文失效时忽略
   }
 }

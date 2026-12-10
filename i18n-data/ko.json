@@ -258,13 +258,13 @@
     "message": "언어"
   },
   "loginNoticeStep1": {
-    "message": "· 확장 프로그램 아이콘 → 옵션 → API 키 입력"
+    "message": "로그인을 클릭하면 로그인 후 자동으로 계속됩니다"
   },
   "loginNoticeStep2": {
-    "message": "· 또는 platform.deepseek.com에서 받기"
+    "message": "로그인 성공 후 실패한 메시지를 다시 보냅니다"
   },
   "loginNoticeTitle": {
-    "message": "DeepSeek API 키가 필요합니다"
+    "message": "DeepSeek 웹 로그인이 필요합니다"
   },
   "maxContextDesc": {
     "message": "AI에 전송되는 페이지 본문 최대 길이입니다. 초과분은 잘립니다"
@@ -562,5 +562,41 @@
   },
   "pdfNeedPermission": {
     "message": "이 PDF에 접근할 권한이 필요합니다"
+  },
+  "groupWebFeatures": {
+    "message": "웹"
+  },
+  "webThinkingLabel": {
+    "message": "심층 사고"
+  },
+  "webThinkingDesc": {
+    "message": "모델의 기본 추론 채널 사용"
+  },
+  "webSearchLabel": {
+    "message": "웹 검색"
+  },
+  "webSearchDesc": {
+    "message": "답변 전에 웹 검색"
+  },
+  "webLoginAction": {
+    "message": "로그인"
+  },
+  "attachButton": {
+    "message": "첨부 파일 추가"
+  },
+  "attachRemove": {
+    "message": "제거"
+  },
+  "attachTooLarge": {
+    "message": "파일이 20MB를 초과합니다: $1"
+  },
+  "attachTooMany": {
+    "message": "메시지당 최대 5개 첨부 파일"
+  },
+  "attachUploading": {
+    "message": "첨부 파일 업로드 중 $1/$2: $3"
+  },
+  "attachUploadFailed": {
+    "message": "첨부 파일 업로드 실패: $1"
   }
 }

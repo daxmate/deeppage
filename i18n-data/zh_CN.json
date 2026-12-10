@@ -258,13 +258,13 @@
     "message": "语言"
   },
   "loginNoticeStep1": {
-    "message": "· 点击扩展图标 → 选项 → 输入 API Key"
+    "message": "点击登录，登录后自动继续"
   },
   "loginNoticeStep2": {
-    "message": "· 或去 platform.deepseek.com 获取"
+    "message": "登录成功后会重新发送刚才的消息"
   },
   "loginNoticeTitle": {
-    "message": "需要配置 DeepSeek API Key"
+    "message": "需要登录 DeepSeek 网页版"
   },
   "maxContextDesc": {
     "message": "发送给 AI 的页面正文最大字符数，超出部分将被截断"
@@ -562,5 +562,41 @@
   },
   "pdfNeedPermission": {
     "message": "需要访问该 PDF 的权限"
+  },
+  "groupWebFeatures": {
+    "message": "网页"
+  },
+  "webThinkingLabel": {
+    "message": "深度思考"
+  },
+  "webThinkingDesc": {
+    "message": "使用模型原生推理通道"
+  },
+  "webSearchLabel": {
+    "message": "联网搜索"
+  },
+  "webSearchDesc": {
+    "message": "回答前先联网搜索"
+  },
+  "webLoginAction": {
+    "message": "登录"
+  },
+  "attachButton": {
+    "message": "添加附件"
+  },
+  "attachRemove": {
+    "message": "移除"
+  },
+  "attachTooLarge": {
+    "message": "文件超过 20MB：$1"
+  },
+  "attachTooMany": {
+    "message": "每条消息最多 5 个附件"
+  },
+  "attachUploading": {
+    "message": "正在上传附件 $1/$2：$3"
+  },
+  "attachUploadFailed": {
+    "message": "附件上传失败：$1"
   }
 }

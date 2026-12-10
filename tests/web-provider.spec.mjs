@@ -142,7 +142,6 @@ test.describe("deepseek-web 网页版", () => {
       waitUntil: "domcontentloaded",
     });
     await page.locator("#apiProvider option").first().waitFor({ state: "attached" });
-    await page.selectOption("#apiProvider", "deepseek-web");
     await page.click("#webLoginBtn");
 
     const chatTabUrls = () =>
@@ -169,14 +168,13 @@ test.describe("deepseek-web 网页版", () => {
     await page.fill("#__dp-input", "你好");
     await page.click("#__dp-send");
 
-    const lastAssistant = page
-      .locator("#__dp-chat .__dp-msg.__dp-assistant:not([data-msg-type]) .__dp-bubble-content")
-      .last();
-    await expect(lastAssistant).toContainText("chat.deepseek.com", { timeout: 30000 });
+    // 未登录改为登录提示（不再往聊天区灌旧文案）
+    await expect(page.locator("#__dp-login-notice")).toBeVisible({ timeout: 30000 });
+    await expect(page.locator("#__dp-login-notice")).toContainText(/DeepSeek/);
     // 没有卡在 loading
     await expect(page.locator("#__dp-chat .__dp-loading")).toHaveCount(0);
-    // 输入框仍可用，可再次发送
-    await expect(page.locator("#__dp-input")).toBeEnabled();
+    // 登录提示期间输入框禁用，登录成功后由 webLoginSuccess 恢复
+    await expect(page.locator("#__dp-input")).toBeDisabled();
   });
 
   test("浮动按钮沿用 DeepSeek logo（deepseek-web 不落到齿轮兜底）", async ({ page, sw }) => {
@@ -200,7 +198,6 @@ test.describe("deepseek-web 网页版", () => {
       waitUntil: "domcontentloaded",
     });
     await page.locator("#apiProvider option").first().waitFor({ state: "attached" });
-    await page.selectOption("#apiProvider", "deepseek-web");
 
     await expect(page.locator("#web-login-row")).toBeVisible();
     await expect(page.locator("#api-key-row")).toBeHidden();
@@ -221,7 +218,6 @@ test.describe("deepseek-web 网页版", () => {
       waitUntil: "domcontentloaded",
     });
     await page.locator("#apiProvider option").first().waitFor({ state: "attached" });
-    await page.selectOption("#apiProvider", "deepseek-web");
 
     await page.click("#webLoginBtn");
     await expect(page.locator("#webLoginResult span")).toContainText(/chat\.deepseek\.com/, {

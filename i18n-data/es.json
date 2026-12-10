@@ -258,13 +258,13 @@
     "message": "Idioma"
   },
   "loginNoticeStep1": {
-    "message": "· Haz clic en el icono de la extensión → Opciones → Ingresa la clave API"
+    "message": "Pulsa Iniciar sesión; el mensaje continúa automáticamente"
   },
   "loginNoticeStep2": {
-    "message": "· O consíguela en platform.deepseek.com"
+    "message": "El mensaje fallido se reenviará al iniciar sesión"
   },
   "loginNoticeTitle": {
-    "message": "Se requiere una clave de API de DeepSeek"
+    "message": "Inicia sesión en DeepSeek Web"
   },
   "maxContextDesc": {
     "message": "Longitud máxima del texto de la página enviado a la IA"
@@ -562,5 +562,41 @@
   },
   "pdfNeedPermission": {
     "message": "Se necesita permiso para acceder a este PDF"
+  },
+  "groupWebFeatures": {
+    "message": "WEB"
+  },
+  "webThinkingLabel": {
+    "message": "Pensamiento profundo"
+  },
+  "webThinkingDesc": {
+    "message": "Usar el canal de razonamiento nativo del modelo"
+  },
+  "webSearchLabel": {
+    "message": "Búsqueda web"
+  },
+  "webSearchDesc": {
+    "message": "Buscar en la web antes de responder"
+  },
+  "webLoginAction": {
+    "message": "Iniciar sesión"
+  },
+  "attachButton": {
+    "message": "Añadir archivo adjunto"
+  },
+  "attachRemove": {
+    "message": "Quitar"
+  },
+  "attachTooLarge": {
+    "message": "El archivo supera los 20 MB: $1"
+  },
+  "attachTooMany": {
+    "message": "Máximo 5 archivos adjuntos por mensaje"
+  },
+  "attachUploading": {
+    "message": "Subiendo archivo adjunto $1/$2: $3"
+  },
+  "attachUploadFailed": {
+    "message": "Error al subir el archivo adjunto: $1"
   }
 }

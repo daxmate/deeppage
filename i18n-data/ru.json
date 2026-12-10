@@ -258,13 +258,13 @@
     "message": "Язык"
   },
   "loginNoticeStep1": {
-    "message": "· Нажмите на значок расширения → Параметры → Введите ключ API"
+    "message": "Нажмите «Войти» — после входа сообщение продолжится автоматически"
   },
   "loginNoticeStep2": {
-    "message": "· Или получите его на platform.deepseek.com"
+    "message": "Неудавшееся сообщение будет отправлено повторно после входа"
   },
   "loginNoticeTitle": {
-    "message": "Требуется ключ API DeepSeek"
+    "message": "Требуется вход в DeepSeek Web"
   },
   "maxContextDesc": {
     "message": "Максимальная длина текста страницы, отправляемого ИИ"
@@ -562,5 +562,41 @@
   },
   "pdfNeedPermission": {
     "message": "Требуется разрешение на доступ к этому PDF"
+  },
+  "groupWebFeatures": {
+    "message": "ВЕБ"
+  },
+  "webThinkingLabel": {
+    "message": "Глубокое мышление"
+  },
+  "webThinkingDesc": {
+    "message": "Использовать нативный канал рассуждений модели"
+  },
+  "webSearchLabel": {
+    "message": "Веб-поиск"
+  },
+  "webSearchDesc": {
+    "message": "Искать в интернете перед ответом"
+  },
+  "webLoginAction": {
+    "message": "Войти"
+  },
+  "attachButton": {
+    "message": "Добавить вложение"
+  },
+  "attachRemove": {
+    "message": "Удалить"
+  },
+  "attachTooLarge": {
+    "message": "Файл превышает 20 МБ: $1"
+  },
+  "attachTooMany": {
+    "message": "Не более 5 вложений на сообщение"
+  },
+  "attachUploading": {
+    "message": "Загрузка вложения $1/$2: $3"
+  },
+  "attachUploadFailed": {
+    "message": "Не удалось загрузить вложение: $1"
   }
 }

@@ -1,6 +1,5 @@
-// 网页版思考通道常开回归：
-// 快捷动作带 thinking:"off" 时，deepseek-web 仍必须发 thinking_enabled:true
-//（否则 DeepSeek 不返回 THINK 片段，推理会直接灌进正文）；
+// 网页版开关回归：深度思考 / 联网搜索跟随面板与设置页开关，
+// 快捷动作 thinking:"off" 仍可强制关闭思考；
 // API provider 的 thinking:"off" 行为保持不变（不注入推理指令）。
 import { test, expect, openChatTab } from "./fixtures.mjs";
 
@@ -100,8 +99,8 @@ async function waitQuickActions(page) {
   });
 }
 
-test.describe("deepseek-web 思考通道常开", () => {
-  test('快捷动作 thinking:"off" → 上游仍收到 thinking_enabled:true', async ({
+test.describe("deepseek-web 深度思考 / 联网搜索开关", () => {
+  test("默认：thinking_enabled:true、search_enabled:false、model_type:default", async ({
     context,
     page,
     sw,
@@ -110,30 +109,6 @@ test.describe("deepseek-web 思考通道常开", () => {
     await installWebRoutes(context, state);
     await useWebProvider(sw);
     // 预置标签页：扩展自建标签页的首个请求可能早于 Playwright 挂路由（CI 上必现）
-    await openChatTab(context);
-    await openPanel(page);
-    await waitQuickActions(page);
-
-    await page.locator("#__dp-quick-actions .__dp-quick-btn").first().click();
-
-    await expect(
-      page.locator("#__dp-chat .__dp-msg.__dp-assistant:not([data-msg-type]) .__dp-bubble-content")
-    ).toContainText("这是网页版回复。", { timeout: 30000 });
-
-    await expect.poll(() => state.bodies.length, { timeout: 10000 }).toBeGreaterThan(0);
-    expect(state.bodies[0].thinking_enabled).toBe(true);
-    // 思考确实走独立通道（正文不含推理片段）
-    expect(state.bodies[0].search_enabled).toBe(false);
-  });
-
-  test("普通输入（未设置 thinking）→ 上游同样 thinking_enabled:true", async ({
-    context,
-    page,
-    sw,
-  }) => {
-    const state = { bodies: [] };
-    await installWebRoutes(context, state);
-    await useWebProvider(sw);
     await openChatTab(context);
     await openPanel(page);
 
@@ -146,6 +121,52 @@ test.describe("deepseek-web 思考通道常开", () => {
 
     await expect.poll(() => state.bodies.length, { timeout: 10000 }).toBeGreaterThan(0);
     expect(state.bodies[0].thinking_enabled).toBe(true);
+    expect(state.bodies[0].search_enabled).toBe(false);
+    expect(state.bodies[0].model_type).toBe("default");
+    expect(state.bodies[0].ref_file_ids).toEqual([]);
+  });
+
+  test("关闭深度思考 + 打开联网搜索 → 下一次发送立即生效", async ({ context, page, sw }) => {
+    const state = { bodies: [] };
+    await installWebRoutes(context, state);
+    await useWebProvider(sw);
+    await openChatTab(context);
+    await openPanel(page);
+
+    await expect(page.locator("#__dp-think-toggle")).toHaveClass(/on/);
+    await page.click("#__dp-think-toggle");
+    await page.click("#__dp-search-toggle");
+    await expect(page.locator("#__dp-think-toggle")).not.toHaveClass(/on/);
+    await expect(page.locator("#__dp-search-toggle")).toHaveClass(/on/);
+
+    await page.fill("#__dp-input", "联网总结");
+    await page.click("#__dp-send");
+
+    await expect(
+      page.locator("#__dp-chat .__dp-msg.__dp-assistant:not([data-msg-type]) .__dp-bubble-content")
+    ).toContainText("这是网页版回复。", { timeout: 30000 });
+
+    await expect.poll(() => state.bodies.length, { timeout: 10000 }).toBeGreaterThan(0);
+    expect(state.bodies[0].thinking_enabled).toBe(false);
+    expect(state.bodies[0].search_enabled).toBe(true);
+  });
+
+  test('快捷动作 thinking:"off" → 强制关闭深度思考', async ({ context, page, sw }) => {
+    const state = { bodies: [] };
+    await installWebRoutes(context, state);
+    await useWebProvider(sw);
+    await openChatTab(context);
+    await openPanel(page);
+    await waitQuickActions(page);
+
+    await page.locator("#__dp-quick-actions .__dp-quick-btn").first().click();
+
+    await expect(
+      page.locator("#__dp-chat .__dp-msg.__dp-assistant:not([data-msg-type]) .__dp-bubble-content")
+    ).toContainText("这是网页版回复。", { timeout: 30000 });
+
+    await expect.poll(() => state.bodies.length, { timeout: 10000 }).toBeGreaterThan(0);
+    expect(state.bodies[0].thinking_enabled).toBe(false);
   });
 });
 

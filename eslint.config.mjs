@@ -57,6 +57,11 @@ const contentScriptGlobals = {
   chatHistory: 'writable',
   pageContext: 'writable',
   _suppressClose: 'writable',
+  _webThinking: 'writable',
+  _webSearch: 'writable',
+  pendingAttachments: 'writable',
+  _pendingRetry: 'writable',
+  _loginPromptShown: 'writable',
   // state.js
   loadConversations: 'readonly',
   saveConversations: 'readonly',
@@ -86,6 +91,18 @@ const contentScriptGlobals = {
   // send.js
   sendMessage: 'readonly',
   generateTitleAsync: 'readonly',
+  showUploadStatus: 'readonly',
+  removeUploadStatus: 'readonly',
+  promptWebLogin: 'readonly',
+  // sidebar.js（网页版开关 / 附件）
+  updateWebToggleButtons: 'readonly',
+  onWebToggleChanged: 'readonly',
+  initWebToggles: 'readonly',
+  initAttachments: 'readonly',
+  addAttachments: 'readonly',
+  fileToBase64: 'readonly',
+  renderAttachmentChips: 'readonly',
+  onWebLoginSuccess: 'readonly',
   // export.js
   formatExportMarkdown: 'readonly',
   formatExportText: 'readonly',
@@ -230,6 +247,8 @@ export default [
         clearTimeout: 'readonly',
         fetch: 'readonly',
         Event: 'readonly',
+        FileReader: 'readonly',
+        FormData: 'readonly',
         // 项目内部全局（content script 共享作用域）
         ...contentScriptGlobals,
       },
@@ -282,6 +301,10 @@ export default [
         URL: 'readonly',
         TextDecoder: 'readonly',
         atob: 'readonly',
+        Buffer: 'readonly',
+        Response: 'readonly',
+        __DP_WEBLOGIN_TEST__: 'readonly',
+        __dpWin: 'readonly',
         // page.evaluate 内是浏览器上下文（隔离世界），需要 browser globals
         window: 'readonly',
         document: 'readonly',

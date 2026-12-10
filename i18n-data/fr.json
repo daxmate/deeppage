@@ -258,13 +258,13 @@
     "message": "Langue"
   },
   "loginNoticeStep1": {
-    "message": "· Cliquez sur l\\'icône de l\\'extension → Options → Entrez la clé API"
+    "message": "Cliquez sur Se connecter ; le message reprend automatiquement après connexion"
   },
   "loginNoticeStep2": {
-    "message": "· Ou obtenez-en une sur platform.deepseek.com"
+    "message": "Le message en échec sera renvoyé une fois connecté"
   },
   "loginNoticeTitle": {
-    "message": "Clé API DeepSeek requise"
+    "message": "Connexion à DeepSeek Web requise"
   },
   "maxContextDesc": {
     "message": "Longueur maximale du texte de page envoyé à l'IA"
@@ -562,5 +562,41 @@
   },
   "pdfNeedPermission": {
     "message": "Une autorisation d'accès à ce PDF est requise"
+  },
+  "groupWebFeatures": {
+    "message": "WEB"
+  },
+  "webThinkingLabel": {
+    "message": "Réflexion approfondie"
+  },
+  "webThinkingDesc": {
+    "message": "Utiliser le canal de raisonnement natif du modèle"
+  },
+  "webSearchLabel": {
+    "message": "Recherche web"
+  },
+  "webSearchDesc": {
+    "message": "Rechercher sur le web avant de répondre"
+  },
+  "webLoginAction": {
+    "message": "Se connecter"
+  },
+  "attachButton": {
+    "message": "Ajouter une pièce jointe"
+  },
+  "attachRemove": {
+    "message": "Supprimer"
+  },
+  "attachTooLarge": {
+    "message": "Fichier supérieur à 20 Mo : $1"
+  },
+  "attachTooMany": {
+    "message": "Jusqu'à 5 pièces jointe par message"
+  },
+  "attachUploading": {
+    "message": "Envoi de la pièce jointe $1/$2 : $3"
+  },
+  "attachUploadFailed": {
+    "message": "Échec de l'envoi de la pièce jointe : $1"
   }
 }

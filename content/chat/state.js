@@ -9,6 +9,13 @@ let currentConvId = null;
 let _sending = false;
 let chatHistory = [];
 let pageContext = null;
+// 网页版开关（与 storage.sync 同步）与待发附件
+let _webThinking = true;
+let _webSearch = false;
+let pendingAttachments = [];
+// 登录失败后待重发的消息（登录成功只重发一次）
+let _pendingRetry = null;
+let _loginPromptShown = false;
 // 面板关闭抑制（导出下载时避免误关面板）；原定义在 sidebar.js，集中到此处统一管理
 let _suppressClose = false;
 

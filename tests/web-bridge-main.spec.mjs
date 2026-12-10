@@ -122,3 +122,121 @@ test.describe("网页版 MAIN world 解析器", () => {
     expect(result.scaled).toBe(Math.floor(Math.log2(144000)));
   });
 });
+
+test.describe("网页版附件上传", () => {
+  async function installUploadFetch(page, { fail = false } = {}) {
+    await page.evaluate((shouldFail) => {
+      const calls = [];
+      let polls = 0;
+      const json = (obj) =>
+        new Response(JSON.stringify(obj), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      window.fetch = async (url, opts = {}) => {
+        const u = String(url);
+        calls.push({
+          url: u,
+          method: opts.method || "GET",
+          headers: opts.headers || {},
+          body: opts.body,
+        });
+        if (u.includes("/api/v0/chat/create_pow_challenge")) {
+          return json({
+            code: 0,
+            data: {
+              biz_data: {
+                challenge: {
+                  algorithm: "DeepSeekHashV1",
+                  challenge: "powtarget",
+                  salt: "salt",
+                  expire_at: 1893456000,
+                  difficulty: 1,
+                },
+              },
+            },
+          });
+        }
+        if (u.endsWith("/api/v0/file/upload_file")) {
+          return json({ code: 0, data: { biz_data: { id: "file-1" } } });
+        }
+        if (u.includes("/api/v0/file/fetch_files")) {
+          polls++;
+          if (shouldFail) {
+            return json({
+              code: 0,
+              data: { biz_data: { files: [{ id: "file-1", status: "FAIL" }] } },
+            });
+          }
+          const status = polls >= 2 ? "SUCCESS" : "PROCESSING";
+          return json({ code: 0, data: { biz_data: { files: [{ id: "file-1", status }] } } });
+        }
+        return json({});
+      };
+      window.__dpUploadCalls = calls;
+      window.__dpUploadPolls = () => polls;
+    }, fail);
+  }
+
+  test("PoW + multipart + fetch_files 轮询成功后返回 fileId", async ({ page }) => {
+    await loadMain(page);
+    await installUploadFetch(page);
+    const out = await page.evaluate(async () => {
+      const api = window.__DP_WEB_MAIN__.__test;
+      const fileId = await api.uploadAttachment({
+        name: "note.txt",
+        mime: "text/plain",
+        dataB64: "aGVsbG8=",
+      });
+      const call = window.__dpUploadCalls.find((c) => c.url.endsWith("/api/v0/file/upload_file"));
+      const form = call.body;
+      const file = form.get("file");
+      const headerKeys = Object.keys(call.headers);
+      const pow = call.headers["x-ds-pow-response"];
+      const bin = atob(pow);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const decoded = JSON.parse(new TextDecoder().decode(bytes));
+      return {
+        fileId,
+        fileName: file.name,
+        fileSize: file.size,
+        fileType: file.type,
+        hasContentType: headerKeys.some((k) => k.toLowerCase() === "content-type"),
+        xFileSize: call.headers["x-file-size"],
+        targetPath: decoded.target_path,
+        polls: window.__dpUploadPolls(),
+      };
+    });
+
+    expect(out.fileId).toBe("file-1");
+    expect(out.fileName).toBe("note.txt");
+    expect(out.fileSize).toBe(5);
+    expect(out.fileType).toBe("text/plain");
+    // 不能手写 Content-Type（需由浏览器补 boundary）
+    expect(out.hasContentType).toBe(false);
+    expect(out.xFileSize).toBe("5");
+    expect(out.targetPath).toBe("/api/v0/file/upload_file");
+    expect(out.polls).toBeGreaterThanOrEqual(2);
+  });
+
+  test("fetch_files 返回 FAIL → 错误码 UPSTREAM_ERROR", async ({ page }) => {
+    await loadMain(page);
+    await installUploadFetch(page, { fail: true });
+    const out = await page.evaluate(async () => {
+      try {
+        await window.__DP_WEB_MAIN__.__test.uploadAttachment({
+          name: "bad.txt",
+          mime: "text/plain",
+          dataB64: "aGVsbG8=",
+        });
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, code: err.code, message: err.message };
+      }
+    });
+    expect(out.ok).toBe(false);
+    expect(out.code).toBe("UPSTREAM_ERROR");
+    expect(out.message).toContain("FAIL");
+  });
+});

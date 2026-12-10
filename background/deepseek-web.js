@@ -23,6 +23,8 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let cachedTabId = null;
 // 同一标签页同一时刻只跑一个 chat（页面侧还有一层串行兜底）
 let chatChain = Promise.resolve();
+// 附件上传单独排队，避免多条消息同时抢 PoW / 同一个标签页
+let uploadChain = Promise.resolve();
 let seq = 0;
 
 function log(...args) {
@@ -221,6 +223,9 @@ function requestFromPage(tabId, message, { onDelta, onThinking, signal } = {}) {
         case "probe-result":
           finish(null, msg);
           break;
+        case "upload-result":
+          finish(null, msg);
+          break;
         default:
           break;
       }
@@ -248,15 +253,71 @@ async function requestWithBridgeRetry(tabId, message, handlers) {
   }
 }
 
-// 侧边栏流式对话入口：返回 Promise，onDelta/onThinking 逐个回收文本
-export function streamWebChat({ prompt, thinking, onDelta, onThinking, signal }) {
+// 上传单个附件（base64）→ 返回 DeepSeek 的 fileId
+export async function uploadFile({ name, mime, dataB64, signal }) {
   const run = async () => {
     const tabId = await ensureTab();
+    const id = "u" + Date.now().toString(36) + "-" + ++seq;
+    log("upload start", id, name);
+    const result = await requestWithBridgeRetry(
+      tabId,
+      { op: "upload", id, name, mime, dataB64 },
+      { signal }
+    );
+    if (!result || result.ok !== true || !result.fileId) {
+      throw new WebProviderError(
+        (result && result.code) || "UPSTREAM_ERROR",
+        (result && result.message) || "upload failed"
+      );
+    }
+    log("upload done", id, result.fileId);
+    return result.fileId;
+  };
+  const task = uploadChain.then(run, run);
+  uploadChain = task.catch(() => {});
+  return task;
+}
+
+// 侧边栏流式对话入口：返回 Promise，onDelta/onThinking 逐个回收文本
+// files: [{ name, mime, dataB64 }]，先逐个上传拿到 fileIds 再发 chat。
+export function streamWebChat({
+  prompt,
+  thinking,
+  search,
+  files,
+  onDelta,
+  onThinking,
+  onUploadStatus,
+  signal,
+}) {
+  const run = async () => {
+    const tabId = await ensureTab();
+    const refFileIds = [];
+    if (Array.isArray(files) && files.length) {
+      for (let i = 0; i < files.length; i++) {
+        if (signal && signal.aborted) throw new WebProviderError("ABORTED");
+        if (onUploadStatus) {
+          try {
+            onUploadStatus({ index: i + 1, total: files.length, name: files[i].name });
+          } catch {
+            // ignore
+          }
+        }
+        refFileIds.push(await uploadFile({ ...files[i], signal }));
+      }
+    }
     const id = "w" + Date.now().toString(36) + "-" + ++seq;
-    log("chat start", id, "promptLen", prompt.length);
+    log("chat start", id, "promptLen", prompt.length, "files", refFileIds.length);
     await requestWithBridgeRetry(
       tabId,
-      { op: "chat", id, prompt, thinking: thinking !== false },
+      {
+        op: "chat",
+        id,
+        prompt,
+        thinking: thinking !== false,
+        search: search === true,
+        refFileIds,
+      },
       { onDelta, onThinking, signal }
     );
     log("chat done", id);

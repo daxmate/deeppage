@@ -258,13 +258,13 @@
     "message": "Sprache"
   },
   "loginNoticeStep1": {
-    "message": "· Klicke auf das Erweiterungssymbol → Optionen → API-Schlüssel eingeben"
+    "message": "Auf Anmelden klicken – nach der Anmeldung geht es automatisch weiter"
   },
   "loginNoticeStep2": {
-    "message": "· Oder hole einen auf platform.deepseek.com"
+    "message": "Die fehlgeschlagene Nachricht wird nach der Anmeldung erneut gesendet"
   },
   "loginNoticeTitle": {
-    "message": "DeepSeek-API-Schlüssel erforderlich"
+    "message": "Anmeldung bei DeepSeek Web erforderlich"
   },
   "maxContextDesc": {
     "message": "Maximale Länge des an die KI gesendeten Seitentexts"
@@ -562,5 +562,41 @@
   },
   "pdfNeedPermission": {
     "message": "Zugriff auf dieses PDF ist erforderlich"
+  },
+  "groupWebFeatures": {
+    "message": "WEB"
+  },
+  "webThinkingLabel": {
+    "message": "Tiefes Denken"
+  },
+  "webThinkingDesc": {
+    "message": "Nativen Reasoning-Kanal des Modells verwenden"
+  },
+  "webSearchLabel": {
+    "message": "Websuche"
+  },
+  "webSearchDesc": {
+    "message": "Vor der Antwort im Web suchen"
+  },
+  "webLoginAction": {
+    "message": "Anmelden"
+  },
+  "attachButton": {
+    "message": "Anhang hinzufügen"
+  },
+  "attachRemove": {
+    "message": "Entfernen"
+  },
+  "attachTooLarge": {
+    "message": "Datei überschreitet 20 MB: $1"
+  },
+  "attachTooMany": {
+    "message": "Maximal 5 Anhänge pro Nachricht"
+  },
+  "attachUploading": {
+    "message": "Anhang wird hochgeladen $1/$2: $3"
+  },
+  "attachUploadFailed": {
+    "message": "Anhang-Upload fehlgeschlagen: $1"
   }
 }

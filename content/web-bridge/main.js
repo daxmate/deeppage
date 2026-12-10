@@ -12,6 +12,8 @@
 
   const API_BASE = "https://chat.deepseek.com";
   const TARGET_PATH = "/api/v0/chat/completion";
+  const UPLOAD_PATH = "/api/v0/file/upload_file";
+  const FETCH_FILES_PATH = "/api/v0/file/fetch_files";
   const ERR = {
     LOGIN_REQUIRED: "LOGIN_REQUIRED",
     POW_FAILED: "POW_FAILED",
@@ -287,6 +289,87 @@
   }
 
   // ==============================================
+  // 附件上传：PoW + multipart + fetch_files 轮询
+  // ==============================================
+  const UPLOAD_POLL_INTERVAL_MS = 1000;
+  const UPLOAD_POLL_TIMEOUT_MS = 60000;
+  const UPLOAD_OK_STATUS = ["SUCCESS", "PARSED", "DONE", "COMPLETED", "FINISHED", "READY"];
+  const UPLOAD_FAIL_STATUS = ["FAIL", "ERROR", "REJECT", "UNSUPPORT", "INVALID", "EMPTY"];
+
+  function bizData(data) {
+    return (data && data.data && data.data.biz_data) || {};
+  }
+
+  function readUploadFileId(data) {
+    const biz = bizData(data);
+    const file = biz.file || {};
+    const id = biz.id || biz.file_id || file.id || file.file_id;
+    return id ? String(id) : "";
+  }
+
+  function readUploadStatus(data, fileId) {
+    const biz = bizData(data);
+    if (typeof biz.status === "string") return biz.status.toUpperCase();
+    const list = biz.files || biz.file_list || [];
+    const arr = Array.isArray(list) ? list : [];
+    const hit =
+      arr.find((f) => f && String(f.id || f.file_id) === String(fileId)) || arr[0] || null;
+    if (hit && typeof hit.status === "string") return hit.status.toUpperCase();
+    return "";
+  }
+
+  async function uploadAttachment({ name, mime, dataB64, signal }) {
+    const challenge = await createPowChallenge(UPLOAD_PATH, signal);
+    const answer = await solvePow(challenge);
+    const powHeader = buildPowHeader(challenge, answer, UPLOAD_PATH);
+
+    const bytes = base64ToBytes(String(dataB64 || ""));
+    const blob = new Blob([bytes], { type: mime || "application/octet-stream" });
+    const form = new FormData();
+    form.append("file", blob, name || "file");
+
+    const headers = clientHeaders();
+    // 手动设置 Content-Type 会覆盖浏览器自动补的 multipart boundary
+    delete headers["Content-Type"];
+    headers["x-file-size"] = String(bytes.length);
+    headers["x-ds-pow-response"] = powHeader;
+
+    const res = await fetch(API_BASE + UPLOAD_PATH, {
+      method: "POST",
+      headers,
+      body: form,
+      credentials: "include",
+      signal,
+    });
+    const data = await readJson(res);
+    if (isLoginCode(data && data.code) || res.status === 401 || res.status === 403) {
+      throw new WebError(ERR.LOGIN_REQUIRED);
+    }
+    if (!res.ok) throw new WebError(ERR.UPSTREAM_ERROR, "upload HTTP " + res.status);
+    const fileId = readUploadFileId(data);
+    if (!fileId) throw new WebError(ERR.UPSTREAM_ERROR, "no file id in upload response");
+
+    // 服务端解析需要时间：轮询直到可用/失败
+    const deadline = Date.now() + UPLOAD_POLL_TIMEOUT_MS;
+    while (Date.now() < deadline) {
+      if (signal && signal.aborted) throw new WebError(ERR.ABORTED);
+      const pollRes = await apiFetch(FETCH_FILES_PATH + "?file_ids=" + encodeURIComponent(fileId), {
+        method: "GET",
+        signal,
+      });
+      const pollData = await readJson(pollRes);
+      if (isLoginCode(pollData && pollData.code)) throw new WebError(ERR.LOGIN_REQUIRED);
+      const status = readUploadStatus(pollData, fileId);
+      if (UPLOAD_OK_STATUS.includes(status)) return fileId;
+      if (UPLOAD_FAIL_STATUS.includes(status)) {
+        throw new WebError(ERR.UPSTREAM_ERROR, "file processing " + status);
+      }
+      await new Promise((resolve) => setTimeout(resolve, UPLOAD_POLL_INTERVAL_MS));
+    }
+    throw new WebError(ERR.UPSTREAM_ERROR, "file processing timeout");
+  }
+
+  // ==============================================
   // SSE —— 移植自 ds-web-proxy/src/deepseek.mjs
   // ==============================================
   // 网页版真实片段类型是短名 THINK（思考）/ RESPONSE（正文，旧版为 ANSWER）；
@@ -450,8 +533,33 @@
   // ==============================================
   const controllers = new Map();
   let chatChain = Promise.resolve();
+  let uploadChain = Promise.resolve();
 
-  async function streamCompletion(sessionId, prompt, thinking, id, signal) {
+  async function runUpload(id, name, mime, dataB64) {
+    const controller = new AbortController();
+    controllers.set(id, controller);
+    try {
+      const fileId = await uploadAttachment({
+        name,
+        mime,
+        dataB64,
+        signal: controller.signal,
+      });
+      send({ op: "upload-result", id, ok: true, fileId });
+    } catch (err) {
+      send({
+        op: "upload-result",
+        id,
+        ok: false,
+        code: (err && err.code) || ERR.UPSTREAM_ERROR,
+        message: (err && err.message) || String(err),
+      });
+    } finally {
+      controllers.delete(id);
+    }
+  }
+
+  async function streamCompletion(sessionId, prompt, thinking, id, signal, search, refFileIds) {
     const challenge = await createPowChallenge(TARGET_PATH, signal);
     const answer = await solvePow(challenge);
     const powHeader = buildPowHeader(challenge, answer, TARGET_PATH);
@@ -463,9 +571,10 @@
         chat_session_id: sessionId,
         parent_message_id: null,
         prompt,
-        ref_file_ids: [],
+        ref_file_ids: Array.isArray(refFileIds) ? refFileIds : [],
+        model_type: "default",
         thinking_enabled: thinking !== false,
-        search_enabled: false,
+        search_enabled: search === true,
         preempt: false,
       },
     });
@@ -513,7 +622,7 @@
     }
   }
 
-  async function runChat(id, prompt, thinking) {
+  async function runChat(id, prompt, thinking, search, refFileIds) {
     if (!readUserToken()) {
       send({ op: "error", id, code: ERR.LOGIN_REQUIRED });
       return;
@@ -526,7 +635,15 @@
     controllers.set(id, controller);
     try {
       const sessionId = await createChatSession(controller.signal);
-      await streamCompletion(sessionId, prompt, thinking, id, controller.signal);
+      await streamCompletion(
+        sessionId,
+        prompt,
+        thinking,
+        id,
+        controller.signal,
+        search,
+        refFileIds
+      );
       send({ op: "done", id });
     } catch (err) {
       if (controller.signal.aborted || (err && err.name === "AbortError")) {
@@ -551,8 +668,14 @@
     if (data.op === "chat") {
       // 同一标签页串行：后来的 chat 等前面的 done/error
       chatChain = chatChain.then(
-        () => runChat(data.id, data.prompt, data.thinking),
-        () => runChat(data.id, data.prompt, data.thinking)
+        () => runChat(data.id, data.prompt, data.thinking, data.search, data.refFileIds),
+        () => runChat(data.id, data.prompt, data.thinking, data.search, data.refFileIds)
+      );
+    } else if (data.op === "upload") {
+      // 同一标签页串行上传，避免 PoW / 解析相互干扰
+      uploadChain = uploadChain.then(
+        () => runUpload(data.id, data.name, data.mime, data.dataB64),
+        () => runUpload(data.id, data.name, data.mime, data.dataB64)
       );
     } else if (data.op === "probe") {
       probeLogin().then(
@@ -593,6 +716,7 @@
       interpretEvent,
       buildPowHeader,
       solvePow,
+      uploadAttachment,
       targetBits,
       leadingZeroBits,
       async powHash(str) {

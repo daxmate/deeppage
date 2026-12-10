@@ -1,4 +1,4 @@
-import { API_PROVIDERS } from "../js/providers.js";
+import { API_PROVIDERS, VISIBLE_API_PROVIDERS, isProviderVisible } from "../js/providers.js";
 
 /* global Swal */
 
@@ -97,7 +97,8 @@ function getProvider(id) {
 function populateProviderSelect() {
   const select = document.getElementById("apiProvider");
   select.innerHTML = "";
-  API_PROVIDERS.forEach((p) => {
+  // 只渲染可见 provider（当前仅 DeepSeek 网页版）
+  VISIBLE_API_PROVIDERS.forEach((p) => {
     const opt = document.createElement("option");
     opt.value = p.id;
     opt.textContent =
@@ -448,12 +449,16 @@ function loadSavedData() {
       "customSystemPrompt",
       "blockedSites",
       "pdfViewerEnabled",
+      "webThinkingEnabled",
+      "webSearchEnabled",
     ],
     (result) => {
       // Init provider select
       populateProviderSelect();
 
-      const providerId = result.apiProvider || "deepseek";
+      // 收费 provider 已全部隐藏：旧配置一律回落到 DeepSeek 网页版
+      let providerId = result.apiProvider || "deepseek-web";
+      if (!isProviderVisible(providerId)) providerId = "deepseek-web";
       document.getElementById("apiProvider").value = providerId;
       updateApiUI(providerId);
 
@@ -542,6 +547,14 @@ function loadSavedData() {
       // PDF 接管开关（默认开启）
       const pdfToggle = document.getElementById("pdf-viewer-toggle");
       if (pdfToggle) pdfToggle.checked = result.pdfViewerEnabled !== false;
+
+      // 网页版两个开关（与对话框共用 storage.sync）
+      const thinkingToggle = document.getElementById("web-thinking-toggle");
+      if (thinkingToggle) thinkingToggle.checked = result.webThinkingEnabled !== false;
+      const searchToggle = document.getElementById("web-search-toggle");
+      if (searchToggle) searchToggle.checked = result.webSearchEnabled === true;
+
+      initWebLogin();
     }
   );
 }
@@ -691,28 +704,67 @@ if (maxContextInput) {
   });
 }
 
-// ---- 测试连接 ----
-// 网页版没有 API 端点可测：直接查 chat.deepseek.com 登录状态
-async function checkWebLogin(btn, statusEl) {
-  btn.disabled = true;
-  btn.textContent = (t("webLoginCheck") || "Check login") + "...";
+// ---- 网页版登录 ----
+// 只剩网页版：未登录时自动弹登录小窗，登录成功后自动刷新状态。
+let _webLoginAutoOpened = false;
+let _webLoginLoggedIn = false;
+
+function renderWebLoginState(loggedIn) {
+  _webLoginLoggedIn = loggedIn;
+  const btn = document.getElementById("webLoginBtn");
+  const status = document.getElementById("webLoginResult");
+  if (btn) {
+    btn.disabled = false;
+    btn.textContent = loggedIn ? t("webLoginOk") || "Logged in" : t("webLoginAction") || "Login";
+  }
+  if (status) {
+    if (loggedIn) setTestStatus(status, iconSuccess(14), t("webLoginOk") || "Logged in", "#34d399");
+    else
+      setTestStatus(
+        status,
+        iconWarn(14),
+        t("webLoginExpired") || "Please log in at chat.deepseek.com",
+        "#f59e0b"
+      );
+  }
+}
+
+async function refreshWebLoginState({ autoOpen = false } = {}) {
   try {
     const resp = await chrome.runtime.sendMessage({ action: "webProviderProbe" });
-    if (resp && resp.ok) {
-      setTestStatus(statusEl, iconSuccess(14), t("webLoginOk") || "Logged in", "#34d399");
-    } else {
-      const msg = (t("webLoginExpired") || "Login required") + " · " + (t("webLoginHint") || "");
-      setTestStatus(statusEl, iconError(14), msg, "#f87171");
+    const ok = !!(resp && resp.ok);
+    renderWebLoginState(ok);
+    if (!ok && autoOpen && !_webLoginAutoOpened) {
+      _webLoginAutoOpened = true;
+      chrome.runtime.sendMessage({ action: "openWebLogin" });
     }
-  } catch (err) {
-    setTestStatus(statusEl, iconError(14), err.message, "#f87171");
+    return ok;
+  } catch {
+    renderWebLoginState(false);
+    return false;
   }
-  btn.disabled = false;
-  btn.textContent = t("webLoginCheck") || "Check login";
+}
+
+// 兼容旧调用（隐藏的「测试连接」按钮）
+async function checkWebLogin() {
+  return refreshWebLoginState();
+}
+
+function initWebLogin() {
+  refreshWebLoginState({ autoOpen: true });
 }
 
 document.getElementById("webLoginBtn").addEventListener("click", () => {
-  checkWebLogin(document.getElementById("webLoginBtn"), document.getElementById("webLoginResult"));
+  if (_webLoginLoggedIn) {
+    refreshWebLoginState();
+    return;
+  }
+  _webLoginAutoOpened = true;
+  chrome.runtime.sendMessage({ action: "openWebLogin" });
+});
+
+chrome.runtime.onMessage.addListener((msg) => {
+  if (msg && msg.action === "webLoginSuccess") refreshWebLoginState();
 });
 
 document.getElementById("testApiBtn").addEventListener("click", async () => {
@@ -845,46 +897,21 @@ btnAdd.addEventListener("click", () => {
 // 保存成功 toast 防抖：连续保存（如快速切换多个设置）只提示一次
 let _saveToastTimer = null;
 function autoSave() {
-  const providerId = document.getElementById("apiProvider").value;
-  const provider = getProvider(providerId);
-  const apiType =
-    providerId === "custom"
-      ? document.getElementById("apiType").value
-      : provider
-        ? provider.type
-        : "openai";
-  const baseUrl = document.getElementById("apiBaseUrl").value.trim();
-  const apiKey = document.getElementById("apiKey").value.trim();
-  const model = document.getElementById("apiModel").value.trim();
-
+  // 收费 provider / API-only 参数已从 UI 移除：只读写仍然可见的字段，
+  // 避免把隐藏字段覆盖成空值（旧的 API Key 等数据原样保留）。
   const cleaned = readAllCards().filter((a) => a.label);
+  const thinkingToggle = document.getElementById("web-thinking-toggle");
+  const searchToggle = document.getElementById("web-search-toggle");
 
-  // 🔒 API Key 仅存本地，其余设置仍同步
-  if (apiKey) {
-    chrome.storage.local.set({ apiKey });
-  } else {
-    chrome.storage.local.remove("apiKey");
-  }
   chrome.storage.sync.set(
     {
-      apiProvider: providerId,
-      apiBaseUrl: baseUrl,
-      apiModel: model,
-      apiType: providerId === "custom" ? apiType : undefined,
+      apiProvider: "deepseek-web",
       quickActions: cleaned,
       quickActionsLang: getCurrentLang(),
       maxRounds: maxRoundsInput ? parseInt(maxRoundsInput.value, 10) || 20 : 20,
       maxContextLen: maxContextInput ? parseInt(maxContextInput.value, 10) || 15000 : 15000,
-      streamOutput: document.getElementById("stream-output-toggle").checked,
-      // new params
-      temperature: parseFloat(document.getElementById("temperature").value) || 1.0,
-      maxTokens: parseInt(document.getElementById("max-tokens").value, 10) || 4096,
-      topP: parseFloat(document.getElementById("top-p").value) || 1.0,
-      frequencyPenalty: parseFloat(document.getElementById("frequency-penalty").value) || 0,
-      presencePenalty: parseFloat(document.getElementById("presence-penalty").value) || 0,
-      stopSequences: document.getElementById("stop-sequences").value.trim(),
-      reasoningLevel: document.getElementById("reasoning-level").value,
-      customSystemPrompt: document.getElementById("custom-system-prompt").value.trim(),
+      webThinkingEnabled: thinkingToggle ? thinkingToggle.checked : true,
+      webSearchEnabled: searchToggle ? searchToggle.checked : false,
     },
     () => {
       clearTimeout(_saveToastTimer);
@@ -905,6 +932,8 @@ document.getElementById("apiType").addEventListener("change", autoSave);
 if (maxRoundsInput) maxRoundsInput.addEventListener("change", autoSave);
 if (maxContextInput) maxContextInput.addEventListener("change", autoSave);
 document.getElementById("stream-output-toggle").addEventListener("change", autoSave);
+document.getElementById("web-thinking-toggle").addEventListener("change", autoSave);
+document.getElementById("web-search-toggle").addEventListener("change", autoSave);
 document.getElementById("temperature").addEventListener("change", autoSave);
 document.getElementById("max-tokens").addEventListener("change", autoSave);
 document.getElementById("top-p").addEventListener("change", autoSave);
