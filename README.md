@@ -26,6 +26,8 @@
 
 > **免 Key 用法**：在选项页把「API 提供商」切换为 **DeepSeek 网页版**，先在浏览器中登录 [chat.deepseek.com](https://chat.deepseek.com)，再点「检查登录」确认状态。之后总结、翻译和问答都会复用该登录态，无需再填 API Key。
 
+![DeepPage 选项页：API 提供商、接口与请求参数](./docs/images/options.png)
+
 ### 3. 开始使用
 
 - 打开任意网页，点击右下角 **DeepSeek 图标** 展开对话面板
