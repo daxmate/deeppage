@@ -1,6 +1,6 @@
 // deepseek-web E2E：用 context.route 伪造 chat.deepseek.com 页面与内部接口，
-// 验证「隐藏标签页 + MAIN world bridge + 侧边栏流式输出」整条链路。
-import { test, expect } from "./fixtures.mjs";
+// 验证「chat.deepseek.com 标签页 + MAIN world bridge + 侧边栏流式输出」整条链路。
+import { test, expect, openChatTab } from "./fixtures.mjs";
 
 const MOCK_PORT = process.env.MOCK_PORT;
 const TEST_PAGE = "http://127.0.0.1:" + MOCK_PORT + "/";
@@ -95,10 +95,18 @@ async function openPanel(page) {
 }
 
 test.describe("deepseek-web 网页版", () => {
-  test("隐藏标签页承载会话 → 侧边栏流式显示回复", async ({ context, page, sw }) => {
+  test("预置的 chat.deepseek.com 标签页承载会话 → 侧边栏流式显示回复", async ({
+    context,
+    page,
+    sw,
+  }) => {
     const state = { loginRequired: false, loggedOut: false };
     await installRoutes(context, state);
     await useWebProvider(sw);
+    // 扩展用 chrome.tabs.create 自建的标签页，首个 document 请求可能早于
+    // Playwright 挂上路由（Linux CI 上必现）→ 打到真实站点。预置标签页后
+    // 扩展的 ensureTab() 直接复用，路由一定已就绪。
+    await openChatTab(context);
     await openPanel(page);
 
     await page.fill("#__dp-input", "总结这个页面");
@@ -107,20 +115,55 @@ test.describe("deepseek-web 网页版", () => {
     await expect(
       page.locator("#__dp-chat .__dp-msg.__dp-assistant:not([data-msg-type]) .__dp-bubble-content")
     ).toContainText("这是网页版回复。", { timeout: 30000 });
+    // 会话确实打在 route 伪造的页面上（拦不到就走真实站点，这里计数会是 0）
+    expect(state.documentLoads).toBeGreaterThanOrEqual(1);
     // 结束后无 loading 残留
     await expect(page.locator("#__dp-chat .__dp-loading")).toHaveCount(0);
-    // 隐藏标签页已建立
+    // 复用预置标签页，没有额外新建
     const tabs = await sw.evaluate(
       () =>
         new Promise((resolve) => chrome.tabs.query({ url: "https://chat.deepseek.com/*" }, resolve))
     );
-    expect(tabs.length).toBeGreaterThanOrEqual(1);
+    expect(tabs.length).toBe(1);
+  });
+
+  test("没有已打开的标签页 → 扩展自建一个 chat.deepseek.com 标签页", async ({
+    context,
+    page,
+    sw,
+  }) => {
+    // 这条只验证「自建标签页」这个行为本身：标签页首次请求能否被 route 接住取决于
+    // Playwright 与 chrome.tabs.create 的时序，所以不断言页面内容 / 登录结果，
+    // 内容链路由上一条用例覆盖。
+    await installRoutes(context, { loginRequired: false, loggedOut: false });
+    await useWebProvider(sw);
+
+    await page.goto("chrome-extension://" + new URL(sw.url()).host + "/options/options.html", {
+      waitUntil: "domcontentloaded",
+    });
+    await page.locator("#apiProvider option").first().waitFor({ state: "attached" });
+    await page.selectOption("#apiProvider", "deepseek-web");
+    await page.click("#webLoginBtn");
+
+    const chatTabUrls = () =>
+      sw.evaluate(
+        () =>
+          new Promise((resolve) =>
+            chrome.tabs.query({ url: "https://chat.deepseek.com/*" }, (list) =>
+              // 标签页还在加载时 t.url 为空，实际地址在 pendingUrl
+              resolve(list.map((t) => t.url || t.pendingUrl || ""))
+            )
+          )
+      );
+    await expect.poll(async () => (await chatTabUrls()).length, { timeout: 30000 }).toBe(1);
+    expect((await chatTabUrls())[0].startsWith("https://chat.deepseek.com")).toBe(true);
   });
 
   test("上游返回 40003 → 侧边栏显示需要登录而不是卡死", async ({ context, page, sw }) => {
     const state = { loginRequired: true, loggedOut: false };
     await installRoutes(context, state);
     await useWebProvider(sw);
+    await openChatTab(context);
     await openPanel(page);
 
     await page.fill("#__dp-input", "你好");
@@ -151,6 +194,7 @@ test.describe("deepseek-web 网页版", () => {
     const state = { loginRequired: false, loggedOut: false };
     await installRoutes(context, state);
     await useWebProvider(sw);
+    await openChatTab(context);
 
     await page.goto("chrome-extension://" + new URL(sw.url()).host + "/options/options.html", {
       waitUntil: "domcontentloaded",
@@ -171,6 +215,7 @@ test.describe("deepseek-web 网页版", () => {
     const state = { loginRequired: false, loggedOut: true };
     await installRoutes(context, state);
     await useWebProvider(sw);
+    await openChatTab(context);
 
     await page.goto("chrome-extension://" + new URL(sw.url()).host + "/options/options.html", {
       waitUntil: "domcontentloaded",

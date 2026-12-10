@@ -13,6 +13,10 @@ export const test = base.extend({
       viewport: { width: 1600, height: 1000 },
       args: [
         "--headless=new",
+        // 诊断开关：把 chat.deepseek.com 解析到 0.0.0.0，验证测试不依赖真实上游
+        ...(process.env.DP_TEST_BLACKHOLE
+          ? ["--host-resolver-rules=MAP chat.deepseek.com 0.0.0.0"]
+          : []),
         `--disable-extensions-except=${EXT_PATH}`,
         `--load-extension=${EXT_PATH}`,
         "--no-first-run",
@@ -81,5 +85,19 @@ export const test = base.extend({
     await api.reset();
   },
 });
+
+// 预置一个 chat.deepseek.com 标签页（由 Playwright 自己创建）。
+//
+// 为什么需要：context.route() 只能拦到「Playwright 已知的 page」。扩展用
+// chrome.tabs.create 自建的隐藏标签页，其首个 document 请求在 Playwright 挂上
+// 路由之前就可能已经发出（Linux CI 上实测必现），于是会打到真实站点 —— 未登录
+// 时 bridge 直接回 LOGIN_REQUIRED，用例就挂在「需要登录 chat.deepseek.com」。
+// 预先开好标签页后，扩展的 ensureTab 会复用它（真实用户也是这个状态：登录着的
+// chat.deepseek.com 开着），标签页的路由一定已就绪。
+export async function openChatTab(context, url = "https://chat.deepseek.com/") {
+  const chatPage = await context.newPage();
+  await chatPage.goto(url, { waitUntil: "domcontentloaded" });
+  return chatPage;
+}
 
 export { expect } from "playwright/test";

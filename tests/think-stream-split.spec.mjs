@@ -2,7 +2,7 @@
 // 1) 加载真实 content/web-bridge/main.js，验证「累积快照 → 只发新增后缀」与 thinking 通道判定；
 // 2) 走真实扩展链路，验证 deepseek-web 不再被注入「请一步步思考」（openai 回归仍注入）。
 import path from "node:path";
-import { test, expect } from "./fixtures.mjs";
+import { test, expect, openChatTab } from "./fixtures.mjs";
 
 const MOCK_PORT = process.env.MOCK_PORT;
 const TEST_PAGE = "http://127.0.0.1:" + MOCK_PORT + "/";
@@ -159,6 +159,8 @@ test.describe("deepseek-web 不再注入推理指令", () => {
   }) => {
     const state = {};
     await installWebRoutes(context, state);
+    // 预置标签页：扩展自建标签页的首个请求可能早于 Playwright 挂路由（CI 上必现）
+    await openChatTab(context);
     await sw.evaluate(
       () =>
         new Promise((resolve) => {

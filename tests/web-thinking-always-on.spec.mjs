@@ -2,7 +2,7 @@
 // 快捷动作带 thinking:"off" 时，deepseek-web 仍必须发 thinking_enabled:true
 //（否则 DeepSeek 不返回 THINK 片段，推理会直接灌进正文）；
 // API provider 的 thinking:"off" 行为保持不变（不注入推理指令）。
-import { test, expect } from "./fixtures.mjs";
+import { test, expect, openChatTab } from "./fixtures.mjs";
 
 const MOCK_PORT = process.env.MOCK_PORT;
 const TEST_PAGE = "http://127.0.0.1:" + MOCK_PORT + "/";
@@ -109,6 +109,8 @@ test.describe("deepseek-web 思考通道常开", () => {
     const state = { bodies: [] };
     await installWebRoutes(context, state);
     await useWebProvider(sw);
+    // 预置标签页：扩展自建标签页的首个请求可能早于 Playwright 挂路由（CI 上必现）
+    await openChatTab(context);
     await openPanel(page);
     await waitQuickActions(page);
 
@@ -132,6 +134,7 @@ test.describe("deepseek-web 思考通道常开", () => {
     const state = { bodies: [] };
     await installWebRoutes(context, state);
     await useWebProvider(sw);
+    await openChatTab(context);
     await openPanel(page);
 
     await page.fill("#__dp-input", "总结这个页面");
