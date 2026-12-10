@@ -71,6 +71,28 @@ const server = http.createServer((req, res) => {
       return;
     }
 
+    // 无 .pdf 后缀的 PDF（模拟 arXiv：URL 不含后缀，靠 content-type 判定）
+    // 与 attachment 版本（用户是要下载，接管逻辑必须放行）
+    const noExtPath = req.url.split("?")[0];
+    if (
+      req.method === "GET" &&
+      (noExtPath === "/no-ext-paper" || noExtPath === "/no-ext-attachment")
+    ) {
+      const file = path.join(__dirname, "fixtures", "sample.pdf");
+      const data = fs.readFileSync(file);
+      const headers = {
+        "Content-Type": "application/pdf",
+        "Content-Length": data.length,
+        "Cache-Control": "no-store",
+      };
+      if (noExtPath === "/no-ext-attachment") {
+        headers["Content-Disposition"] = 'attachment; filename="x.pdf"';
+      }
+      res.writeHead(200, headers);
+      res.end(data);
+      return;
+    }
+
     // SVG 页面（content script 应跳过注入）
     if (req.method === "GET" && req.url === "/test.svg") {
       res.writeHead(200, { "Content-Type": "image/svg+xml" });

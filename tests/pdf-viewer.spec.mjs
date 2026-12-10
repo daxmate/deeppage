@@ -3,12 +3,15 @@ import { test, expect } from "./fixtures.mjs";
 
 const MOCK_BASE = `http://127.0.0.1:${process.env.MOCK_PORT}`;
 const PDF_URL = `${MOCK_BASE}/paper.pdf`;
+const NO_EXT_URL = `${MOCK_BASE}/no-ext-paper`;
+const NO_EXT_ATTACHMENT_URL = `${MOCK_BASE}/no-ext-attachment`;
 const MARKER = "DeeppagePdfMarker";
 
 async function pdfRuleInstalled(sw) {
   return sw.evaluate(async () => {
     const rules = await chrome.declarativeNetRequest.getDynamicRules();
-    return rules.some((r) => r.id === 1);
+    const ids = new Set(rules.map((r) => r.id));
+    return ids.has(1) && ids.has(2) && ids.has(3);
   });
 }
 
@@ -71,5 +74,66 @@ test.describe("PDF 接管", () => {
 
     await page.goto(PDF_URL, { waitUntil: "domcontentloaded" }).catch(() => {});
     await expect.poll(() => page.url(), { timeout: 10000 }).not.toContain("/pdf/viewer.html");
+  });
+
+  test("DNR 规则 3 覆盖 arXiv /pdf/ 无后缀地址且不误伤", async ({ sw }) => {
+    const result = await sw.evaluate(async () => {
+      const rules = await chrome.declarativeNetRequest.getDynamicRules();
+      const rule = rules.find((r) => r.id === 3);
+      if (!rule) return null;
+      const re = new RegExp(
+        rule.condition.regexFilter,
+        rule.condition.isUrlFilterCaseSensitive ? "" : "i"
+      );
+      return {
+        type: rule.action.type,
+        shouldMatch: [
+          "https://arxiv.org/pdf/2412.19437",
+          "https://www.arxiv.org/pdf/2412.19437v2",
+        ].map((u) => re.test(u)),
+        shouldNotMatch: [
+          "https://arxiv.org/abs/2412.19437",
+          "https://example.com/paper.html",
+          "https://arxiv.org/pdf/",
+        ].map((u) => re.test(u)),
+      };
+    });
+    expect(result).not.toBeNull();
+    expect(result.type).toBe("redirect");
+    expect(result.shouldMatch).toEqual([true, true]);
+    expect(result.shouldNotMatch).toEqual([false, false, false]);
+  });
+
+  test("无 .pdf 后缀的 PDF 按 content-type 落到阅读页", async ({ page, extensionId }) => {
+    await page.goto(NO_EXT_URL, { waitUntil: "domcontentloaded" }).catch(() => {});
+
+    const viewerPrefix = `chrome-extension://${extensionId}/pdf/viewer.html?file=`;
+    await expect.poll(() => page.url(), { timeout: 15000 }).toContain(viewerPrefix);
+    await page.waitForSelector("#__dp-btn", { timeout: 15000 });
+    // 无后缀时标题回退到 URL 最后一段
+    await expect(page.locator("#dpv-title")).toContainText("no-ext-paper");
+  });
+
+  test("无后缀 PDF 带 dpnative=1 时不落到阅读页", async ({ page }) => {
+    await page.goto(`${NO_EXT_URL}?dpnative=1`, { waitUntil: "domcontentloaded" }).catch(() => {});
+    await expect.poll(() => page.url(), { timeout: 15000 }).not.toContain("/pdf/viewer.html");
+  });
+
+  test("关闭 pdfViewerEnabled 后不接管无后缀 PDF", async ({ page, sw }) => {
+    await sw.evaluate(
+      () => new Promise((resolve) => chrome.storage.sync.set({ pdfViewerEnabled: false }, resolve))
+    );
+    await waitForPdfRule(sw, false);
+
+    await page.goto(NO_EXT_URL, { waitUntil: "domcontentloaded" }).catch(() => {});
+    await expect.poll(() => page.url(), { timeout: 15000 }).not.toContain("/pdf/viewer.html");
+  });
+
+  test("Content-Disposition: attachment 时走下载不接管", async ({ page }) => {
+    const downloadPromise = page.waitForEvent("download", { timeout: 15000 });
+    await page.goto(NO_EXT_ATTACHMENT_URL, { waitUntil: "domcontentloaded" }).catch(() => {});
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe("x.pdf");
+    await expect(page).not.toHaveURL(/pdf\/viewer\.html/);
   });
 });

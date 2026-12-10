@@ -113,7 +113,8 @@
         "storage",
         "tabs",
         "windows",
-        "declarativeNetRequest"
+        "declarativeNetRequest",
+        "webRequest"
     ],
     "version": "1.22.0"
 }

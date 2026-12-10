@@ -15,8 +15,10 @@ const API_PATHS = {
 // 静态 ruleset 无法在运行时拼出扩展 ID，因此用动态规则：
 //   R1（priority 1）顶层 .pdf 导航 → 重定向到内置阅读页 pdf/viewer.html?file=<原始 URL>
 //   R2（priority 2）URL 带 dpnative=1 时 allow —— 「用 Chrome 原生打开」的后门
+//   R3（priority 1）arXiv 的 /pdf/ 地址（常无 .pdf 后缀）→ 同样重定向到阅读页
 const PDF_VIEWER_RULE_ID = 1;
 const PDF_NATIVE_RULE_ID = 2;
+const PDF_ARXIV_RULE_ID = 3;
 const PDF_VIEWER_PAGE = "pdf/viewer.html";
 
 function buildPdfViewerRules() {
@@ -40,6 +42,21 @@ function buildPdfViewerRules() {
       },
       condition: {
         regexFilter: "^https?://[^?#]+\\.pdf$",
+        isUrlFilterCaseSensitive: false,
+        resourceTypes: ["main_frame"],
+      },
+    },
+    {
+      // arXiv 的论文地址形如 /pdf/2412.19437，URL 没有 .pdf 后缀，
+      // R1 的 URL 正则命中不了，这里按路径前缀给同一条快通道。
+      id: PDF_ARXIV_RULE_ID,
+      priority: 1,
+      action: {
+        type: "redirect",
+        redirect: { regexSubstitution: viewerUrl + "?file=\\0" },
+      },
+      condition: {
+        regexFilter: "^https?://(?:[a-z0-9-]+\\.)*arxiv\\.org/pdf/[^?#]+$",
         isUrlFilterCaseSensitive: false,
         resourceTypes: ["main_frame"],
       },
@@ -71,10 +88,11 @@ async function syncPdfViewerRules() {
     const { pdfViewerEnabled } = await chrome.storage.sync.get("pdfViewerEnabled");
     const desired = pdfViewerEnabled === false ? [] : buildPdfViewerRules();
     const existing = await chrome.declarativeNetRequest.getDynamicRules();
-    const own = existing.filter((r) => r.id === PDF_VIEWER_RULE_ID || r.id === PDF_NATIVE_RULE_ID);
+    const ownIds = [PDF_VIEWER_RULE_ID, PDF_NATIVE_RULE_ID, PDF_ARXIV_RULE_ID];
+    const own = existing.filter((r) => ownIds.includes(r.id));
     if (pdfRuleSignature(own) === pdfRuleSignature(desired)) return;
     await chrome.declarativeNetRequest.updateDynamicRules({
-      removeRuleIds: [PDF_VIEWER_RULE_ID, PDF_NATIVE_RULE_ID],
+      removeRuleIds: ownIds,
       addRules: desired,
     });
   } catch (e) {
@@ -82,12 +100,70 @@ async function syncPdfViewerRules() {
   }
 }
 
+// ===== PDF 接管：按 content-type 兜底（无 .pdf 后缀的站点）=====
+// arXiv / OpenReview 等站点的 PDF 地址常没有 .pdf 后缀，DNR 的 URL 正则命中不了。
+// 这里只观察响应头、不阻塞请求：主框架返回 application/pdf 时改到内置阅读页。
+// 用户要下载（Content-Disposition: attachment）或走原生后门（dpnative=1）时跳过。
+const PDF_CONTENT_TYPE = "application/pdf";
+let pdfViewerEnabledCache = true;
+const pdfRedirectedKeys = new Set(); // `${tabId}|${url}`，同一标签页同一 URL 只跳一次
+
+chrome.storage.sync
+  .get("pdfViewerEnabled")
+  .then(({ pdfViewerEnabled }) => {
+    pdfViewerEnabledCache = pdfViewerEnabled !== false;
+  })
+  .catch(() => {});
+
+function responseHeader(details, name) {
+  const headers = details.responseHeaders || [];
+  const hit = headers.find((h) => String(h.name).toLowerCase() === name);
+  return hit && typeof hit.value === "string" ? hit.value : "";
+}
+
+function maybeRedirectPdfResponse(details) {
+  if (!pdfViewerEnabledCache) return;
+  if (details.statusCode !== 200) return;
+  if (details.tabId < 0) return;
+  if (!responseHeader(details, "content-type").toLowerCase().includes(PDF_CONTENT_TYPE)) return;
+  if (responseHeader(details, "content-disposition").toLowerCase().startsWith("attachment")) return;
+
+  const url = details.url || "";
+  if (url.includes("dpnative=1")) return;
+  const viewerUrl = chrome.runtime.getURL(PDF_VIEWER_PAGE);
+  if (url.startsWith(viewerUrl)) return;
+
+  const key = details.tabId + "|" + url;
+  if (pdfRedirectedKeys.has(key)) return;
+  pdfRedirectedKeys.add(key);
+
+  chrome.tabs
+    .update(details.tabId, { url: viewerUrl + "?file=" + encodeURIComponent(url) })
+    .catch((e) => {
+      pdfRedirectedKeys.delete(key);
+      console.warn("[DeepPage] 跳转 PDF 阅读页失败:", e);
+    });
+}
+
+// 必须在 SW 顶层同步注册：否则 SW 被唤醒后监听器不生效
+chrome.webRequest.onHeadersReceived.addListener(
+  maybeRedirectPdfResponse,
+  {
+    urls: ["<all_urls>"],
+    types: ["main_frame"],
+  },
+  ["responseHeaders"]
+);
+
 // 冷启动 / 安装 / 浏览器启动 / 选项变更 —— 都保证规则与偏好一致
 syncPdfViewerRules();
 chrome.runtime.onInstalled.addListener(() => syncPdfViewerRules());
 chrome.runtime.onStartup.addListener(() => syncPdfViewerRules());
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "sync" && changes.pdfViewerEnabled) syncPdfViewerRules();
+  if (area === "sync" && changes.pdfViewerEnabled) {
+    pdfViewerEnabledCache = changes.pdfViewerEnabled.newValue !== false;
+    syncPdfViewerRules();
+  }
 });
 
 async function getSettings() {
