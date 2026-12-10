@@ -16,6 +16,15 @@ export const API_PROVIDERS = [
     keyLink: "https://platform.deepseek.com/api_keys",
   },
   {
+    // 免 Key：复用 chat.deepseek.com 的登录态（见 background/deepseek-web.js）
+    id: "deepseek-web",
+    label: "DeepSeek 网页版",
+    type: "deepseek-web",
+    baseUrl: "https://chat.deepseek.com",
+    model: "deepseek-chat",
+    keyLink: "https://chat.deepseek.com",
+  },
+  {
     id: "moonshot",
     label: "月之暗面 Moonshot",
     type: "openai",
