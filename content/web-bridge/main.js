@@ -501,16 +501,26 @@
 
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
+    // [TEMP DEBUG] 抓取原始 SSE，验证后回滚
+    let __raw = "";
     try {
       while (true) {
         const next = await reader.read();
         if (next.done) break;
-        parser.push(decoder.decode(next.value, { stream: true }));
+        const __chunk = decoder.decode(next.value, { stream: true });
+        if (__raw.length < 400000) __raw += __chunk;
+        parser.push(__chunk);
       }
       parser.push(decoder.decode());
       const { sawDone } = parser.end();
       // [DONE] 之后同一通道再来内容即视为新一轮，重置快照记忆
       if (sawDone) filtered.reset();
+      // [TEMP DEBUG] 把原始流交给 SW 落盘
+      try {
+        send({ op: "raw-dump", id, text: __raw });
+      } catch {
+        // ignore
+      }
     } finally {
       try {
         reader.releaseLock();
