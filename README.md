@@ -2,6 +2,8 @@
 
 > [English README](./README.en.md) · 在浏览网页时与 DeepSeek 对话——总结全文、提炼要点、自由问答。
 
+![DeepPage 内嵌对话面板：选中网页段落追问，思考过程流式展开](./docs/images/panel.png)
+
 ## 快速开始
 
 ### 1. 安装

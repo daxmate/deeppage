@@ -4,6 +4,8 @@ Chat with DeepSeek while browsing — summarize, outline, translate, and ask que
 
 > [中文版](./README.md)
 
+![DeepPage inline chat panel: select text and ask, reasoning streams in](./docs/images/panel.png)
+
 ## Usage
 
 1. Install the extension and visit any web page
