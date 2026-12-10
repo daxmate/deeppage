@@ -383,7 +383,7 @@
   color: inherit !important;
 }
 #__dp-quick-actions button:hover {
-  background: #4a6cf7;
+  background: #4a6cf7 !important;
   color: white !important;
   border-color: #4a6cf7 !important;
 }
