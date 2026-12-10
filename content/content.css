@@ -80,7 +80,6 @@
   --dp-export-menu-text: #374151;
   --dp-export-menu-hover: #f3f4f6;
   --dp-export-menu-item-border: #f3f4f6;
-  --dp-sel-btn-bg: #4a6cf7;
 
   /* Apply color vars */
   background: var(--dp-bg) !important;
@@ -166,7 +165,6 @@
   --dp-export-menu-text: #e4e5e7;
   --dp-export-menu-hover: #323338;
   --dp-export-menu-item-border: #373a40;
-  --dp-sel-btn-bg: #4a6cf7;
 }
 
 /* 防宿主 svg 全局规则撑大/缩小图标：只限制外部尺寸，不覆盖内联 width/height 属性 */
@@ -1089,22 +1087,33 @@
   display: none !important;
 }
 
-/* 选中文本浮动按钮 */
+/* 选中文本浮动按钮（挂在 body 上，不能依赖 #__dp-panel 作用域的变量） */
 #__dp-sel-btn {
   position: fixed !important;
-  z-index: 10001;
-  background: var(--dp-sel-btn-bg) !important;
-  color: white !important;
+  z-index: 2147483646 !important;
+  display: none !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  background: #4a6cf7 !important;
+  color: #fff !important;
   border: none !important;
   border-radius: 8px !important;
-  padding: 6px 12px !important;
+  padding: 7px 12px !important;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif !important;
   font-size: 13px !important;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
-  pointer-events: auto;
+  font-weight: 500 !important;
+  line-height: 18px !important;
+  cursor: pointer !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28) !important;
+  pointer-events: auto !important;
   white-space: nowrap !important;
-  display: none !important;
-  transition: opacity 0.12s;
+  transition:
+    background-color 0.12s,
+    box-shadow 0.12s !important;
+  -webkit-font-smoothing: antialiased !important;
 }
 #__dp-sel-btn svg {
   color: inherit !important;
@@ -1113,10 +1122,19 @@
   color: inherit !important;
 }
 #__dp-sel-btn:hover {
-  background: #3451b2;
+  background: #3451b2 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34) !important;
 }
 #__dp-sel-btn.__dp-show {
-  display: block !important;
+  display: inline-flex !important;
+}
+@media (prefers-color-scheme: dark) {
+  #__dp-sel-btn {
+    background: #5b7cfa !important;
+  }
+  #__dp-sel-btn:hover {
+    background: #4a6cf7 !important;
+  }
 }
 
 /* 思考 toggle（气泡内文字链接） */

@@ -524,13 +524,66 @@ async function onSelAsk() {
   }
 }
 
+// 选区包围盒（多行/多 range 取并集；键盘选择等无几何信息时返回 null）
+function selectionBoundingRect() {
+  const sel = window.getSelection();
+  if (!sel || sel.rangeCount === 0) return null;
+  let box = null;
+  for (let i = 0; i < sel.rangeCount; i++) {
+    const r = sel.getRangeAt(i).getBoundingClientRect();
+    if (!r || (r.width === 0 && r.height === 0)) continue;
+    if (!box) {
+      box = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+    } else {
+      box.left = Math.min(box.left, r.left);
+      box.top = Math.min(box.top, r.top);
+      box.right = Math.max(box.right, r.right);
+      box.bottom = Math.max(box.bottom, r.bottom);
+    }
+  }
+  if (!box) return null;
+  return {
+    left: box.left,
+    top: box.top,
+    right: box.right,
+    bottom: box.bottom,
+    width: box.right - box.left,
+    height: box.bottom - box.top,
+  };
+}
+
 function showSelBtn(x, y) {
   if (!_selBtn) createSelBtn();
   // 更新文字（语言可能变了）
   _selBtn.innerHTML = `${iconAsk(13)} <span>${escapeHtml(t("selAskButton") || "对此段提问")}</span>`;
-  _selBtn.style.left = Math.min(x, window.innerWidth - _selBtn.offsetWidth - 10) + "px";
-  _selBtn.style.top = Math.max(4, y - _selBtn.offsetHeight - 6) + "px";
+  // 先显示再量尺寸（display:none 时 offsetWidth 为 0）
   _selBtn.classList.add("__dp-show");
+
+  const margin = 8;
+  const gap = 8;
+  const w = _selBtn.offsetWidth;
+  const h = _selBtn.offsetHeight;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const rect = selectionBoundingRect();
+
+  let left;
+  let top;
+  if (rect) {
+    // 水平居中于选区，优先放上方；上方空间不足则放下方
+    left = rect.left + rect.width / 2 - w / 2;
+    top = rect.top - gap - h;
+    if (top < margin) top = rect.bottom + gap;
+  } else {
+    // 无几何信息（键盘选择等）：回退到 mouseup 坐标
+    left = x;
+    top = y - h - 6;
+  }
+  // 视口内 clamp（左右/上下各留 8px）
+  left = Math.min(Math.max(left, margin), Math.max(margin, vw - w - margin));
+  top = Math.min(Math.max(top, margin), Math.max(margin, vh - h - margin));
+  _selBtn.style.left = Math.round(left) + "px";
+  _selBtn.style.top = Math.round(top) + "px";
 }
 
 function hideSelBtn() {
