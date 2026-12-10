@@ -14,6 +14,8 @@ Chat with DeepSeek while browsing — summarize, outline, translate, and ask que
    - Click **Save**
 4. Use the quick action buttons or type your own questions
 
+> **Keyless mode**: switch **API Provider** to **DeepSeek Web** in Options, log in to [chat.deepseek.com](https://chat.deepseek.com) in the browser, then click **Check login**. Summaries, translations and Q&A then reuse that session — no API Key required.
+
 ## Features
 
 - **Inline Chat Panel** — Click the floating button to open a chat bubble on any page; **fullscreen mode** (header button / Esc toggle, fills viewport with 24px margin) for deeper long conversations
@@ -36,6 +38,7 @@ Chat with DeepSeek while browsing — summarize, outline, translate, and ask que
 - **Multi-language** — 10 languages with on-the-fly switching via panel or options
 - **Dark Mode** — Auto-adapts to system theme; manual toggle from panel or options
 - **Multi-API** — OpenAI-compatible (DeepSeek, Ollama, Groq, etc.) and Anthropic native format
+- **DeepSeek Web (no API key)** — Reuses your chat.deepseek.com login session for summaries, translations and Q&A without an API Key
 - **Custom Base URL** — Point to any server for self-hosted or third-party backends (all built-in provider domains are pre-authorized; self-hosted servers must allow cross-origin requests)
 - **Site Blacklist** — Exclude sites where DeepPage should not appear (Options → Site Access): exact domains, `*.` wildcard subdomains, `:port` and port ranges, `#` comments; one-click "Block all local addresses" for localhost / 127.0.0.1 / etc.; changes apply instantly to open pages
 

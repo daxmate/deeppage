@@ -22,6 +22,8 @@
 3. 输入 **API Key**（例如从 [platform.deepseek.com](https://platform.deepseek.com/api_keys) 获取）
 4. 设置即自动保存
 
+> **免 Key 用法**：在选项页把「API 提供商」切换为 **DeepSeek 网页版**，先在浏览器中登录 [chat.deepseek.com](https://chat.deepseek.com)，再点「检查登录」确认状态。之后总结、翻译和问答都会复用该登录态，无需再填 API Key。
+
 ### 3. 开始使用
 
 - 打开任意网页，点击右下角 **DeepSeek 图标** 展开对话面板
@@ -54,6 +56,7 @@
 - **多语言** — 内置 10 种语言（中文/English/日本語/한국어/Español/Français/Deutsch/Русский/Tiếng Việt），面板和选项页均可切换
 - **Dark Mode** — 自动适配系统暗色主题，面板和选项页均可手动切换
 - **多 API 格式** — 支持 OpenAI 兼容接口（DeepSeek、Ollama、Groq 等）和 Anthropic 原生接口
+- **DeepSeek 网页版（免 Key）** — 复用 chat.deepseek.com 的登录态，选中该提供商后总结/翻译/问答直接走网页版额度，无需 API Key
 - **自定义接口地址** — 可设置任意 Base URL，自由对接自部署或第三方服务（内置提供商域名均已授权，自部署服务需允许浏览器跨域请求）
 - **站点黑名单** — 指定不想使用 DeepPage 的网站（选项页「站点访问」）：支持精确域名 / 通配子域名 / 端口 / 端口区间，`#` 注释；「禁用所有本地地址」一键屏蔽 localhost、127.0.0.1 等本地开发地址；保存即时生效
 
