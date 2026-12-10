@@ -86,9 +86,13 @@ const PROVIDER_ICONS = {
   },
 };
 
+// 网页版 provider 复用 DeepSeek 官方 logo（同一品牌，只是接入方式不同）
+PROVIDER_ICONS["deepseek-web"] = PROVIDER_ICONS.deepseek;
+
 // provider id → 显示名（hover title 用）
 const PROVIDER_LABELS = {
   deepseek: "DeepSeek",
+  "deepseek-web": "DeepSeek 网页版",
   moonshot: "月之暗面 Moonshot",
   zhipu: "智谱 AI ZhipuAI",
   qwen: "阿里通义 Qwen",

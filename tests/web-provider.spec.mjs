@@ -134,6 +134,17 @@ test.describe("deepseek-web 网页版", () => {
     await expect(page.locator("#__dp-input")).toBeEnabled();
   });
 
+  test("浮动按钮沿用 DeepSeek logo（deepseek-web 不落到齿轮兜底）", async ({ page, sw }) => {
+    await useWebProvider(sw);
+    await page.goto(TEST_PAGE, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector("#__dp-btn svg path", { timeout: 15000 });
+
+    // DeepSeek logo 的 path 以 M23.748 开头；齿轮兜底以 M19.14 开头
+    const d = await page.getAttribute("#__dp-btn svg path", "d");
+    expect(d.startsWith("M23.748")).toBe(true);
+    await expect(page.locator("#__dp-btn")).toHaveAttribute("title", /DeepSeek 网页版/);
+  });
+
   test("options：选中网页版隐藏 API Key，检查登录显示已登录", async ({ context, page, sw }) => {
     const state = { loginRequired: false, loggedOut: false };
     await installRoutes(context, state);
