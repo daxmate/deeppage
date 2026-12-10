@@ -289,6 +289,17 @@
   // ==============================================
   // SSE —— 移植自 ds-web-proxy/src/deepseek.mjs
   // ==============================================
+  // 网页版真实片段类型是短名 THINK（思考）/ ANSWER、TEXT（正文）；
+  // 长名 THINKING / REASONING 也出现过。用大小写无关的前缀匹配，
+  // 未知类型按正文处理（与旧行为一致）。
+  let lastFragmentKind = "text";
+
+  function classifyFragment(type) {
+    const kind = String(type || "").toUpperCase();
+    if (kind.startsWith("THINK") || kind.startsWith("REASON")) return "thinking";
+    return "text";
+  }
+
   function fragmentsToDeltas(node, sink) {
     if (typeof node === "string") {
       sink(node);
@@ -297,10 +308,10 @@
     if (Array.isArray(node)) {
       for (const frag of node) {
         if (!frag || typeof frag !== "object") continue;
-        const kind = String(frag.type || "").toUpperCase();
+        if (frag.type) lastFragmentKind = classifyFragment(frag.type);
         const text = frag.content;
         if (typeof text !== "string" || !text) continue;
-        if (kind === "THINKING" || kind === "REASONING") sink(text, "thinking");
+        if (lastFragmentKind === "thinking") sink(text, "thinking");
         else sink(text);
       }
       return;
@@ -322,6 +333,18 @@
     }
     if (data.type === "thinking" && typeof data.content === "string") {
       sink(data.content, "thinking");
+      return;
+    }
+    // 真实流里正文/思考的续写常以「无 type」事件到达：
+    // { p: "response/fragments/-1/content", v: "..." } —— 继承最近一次
+    // fragments 数组的类别，避免思考续写被当正文。
+    if (
+      typeof data.v === "string" &&
+      !data.type &&
+      path.includes("fragments") &&
+      path.includes("content")
+    ) {
+      sink(data.v, lastFragmentKind === "thinking" ? "thinking" : undefined);
       return;
     }
     if (
@@ -374,6 +397,7 @@
   // 把解析器 sink 包成去重出口；emit(text, kind) 只在真有新增文本时被调用。
   function createFilteredSink(emit) {
     const filter = createDeltaFilter();
+    lastFragmentKind = "text"; // 新流从正文通道起步
     return {
       sink(text, kind) {
         const out = filter.push(kind, text);
@@ -381,6 +405,7 @@
       },
       reset() {
         filter.reset();
+        lastFragmentKind = "text";
       },
     };
   }

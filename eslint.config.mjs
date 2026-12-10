@@ -129,6 +129,9 @@ const contentScriptGlobals = {
   iconSend: 'readonly',
   iconNew: 'readonly',
   iconForAction: 'readonly',
+  // ---- js/quick-actions.js ----
+  normalizeQuickActions: 'readonly',
+  stripLabelEmoji: 'readonly',
 };
 
 export default [
