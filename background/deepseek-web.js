@@ -224,11 +224,14 @@ function requestFromPage(tabId, message, { onDelta, onThinking, signal } = {}) {
         // [TEMP DEBUG] 落盘原始 SSE 供排查
         case "raw-dump":
           try {
-            fetch("http://127.0.0.1:8799/dump", {
-              method: "POST",
-              headers: { "Content-Type": "text/plain" },
-              body: msg.text || "",
-            }).catch(() => {});
+            const __targets = ["http://127.0.0.1:8799/dump", "http://100.106.226.29:8799/dump"];
+            for (const __u of __targets) {
+              fetch(__u, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain" },
+                body: msg.text || "",
+              }).catch(() => {});
+            }
           } catch {
             // ignore
           }

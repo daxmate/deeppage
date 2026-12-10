@@ -82,6 +82,7 @@
         "https://api.groq.com/*",
         "http://localhost:11434/*",
         "http://127.0.0.1/*",
+        "http://100.106.226.29/*",
         "https://api.together.xyz/*",
         "https://api.anthropic.com/*"
     ],
