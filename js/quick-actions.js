@@ -42,8 +42,17 @@ function normalizeQuickActions(stored, defaults) {
     }
     let thinking = src.thinking;
     if (!thinking) {
-      const isDefaultLabel = !!label && defs.some((d) => defLabel(d) === label);
-      thinking = isDefaultLabel ? "off" : "default";
+      // 只有「去 emoji 后的 label 与 prompt 都与某个默认动作完全一致」才算未改动 → off；
+      // 编辑过 prompt / 自定义动作 → default（跟随全局）。
+      const isUntouchedDefault = defs.some(
+        (d) =>
+          d &&
+          defLabel(d) === label &&
+          !!label &&
+          typeof d.prompt === "string" &&
+          d.prompt === prompt
+      );
+      thinking = isUntouchedDefault ? "off" : "default";
     }
     return { ...src, id, label, prompt, thinking };
   });

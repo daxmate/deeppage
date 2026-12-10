@@ -81,16 +81,29 @@ test.describe("网页版思考片段通道", () => {
 });
 
 test.describe("快捷动作快照归一化", () => {
-  test("老快照补 id、去 emoji 前缀、补 thinking", async ({ page }) => {
+  test("老快照补 id、去 emoji 前缀、按 prompt 判定 thinking", async ({ page }) => {
     await loadScripts(page);
     const result = await page.evaluate(
       ({ stored, defaults }) => window.normalizeQuickActions(stored, defaults),
       {
-        stored: [{ label: "📝 总结全文", prompt: "x" }],
+        stored: [
+          // 未改动的默认动作 → off
+          { label: "📝 总结全文", prompt: "p1" },
+          // label 命中默认但 prompt 被改过 → default，跟随全局
+          { label: "🎯 提炼要点", prompt: "用户改写过的 prompt" },
+        ],
         defaults: DEFAULTS,
       }
     );
-    expect(result).toEqual([{ id: "summarize", label: "总结全文", prompt: "x", thinking: "off" }]);
+    expect(result).toEqual([
+      { id: "summarize", label: "总结全文", prompt: "p1", thinking: "off" },
+      {
+        id: "outline",
+        label: "提炼要点",
+        prompt: "用户改写过的 prompt",
+        thinking: "default",
+      },
+    ]);
   });
 
   test("按 label 匹配 outline / translate；自定义 label 也有合法 id", async ({ page }) => {
