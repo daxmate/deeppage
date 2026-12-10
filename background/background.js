@@ -99,8 +99,10 @@ chrome.runtime.onConnect.addListener((port) => {
       // 快捷动作可覆盖全局思考模式：msg.thinking === "off" 时强制关闭（默认三件套等工具型任务）
       const disableThinking = msg.thinking === "off";
       // Reasoning-level based instruction (for non-o-series models)
+      // deepseek-web 有原生思考通道（reasoning_chunk）：再附加「展示推理过程」会让 CoT 混进正文
       if (
         !disableThinking &&
+        apiType !== "deepseek-web" &&
         reasoningLevel &&
         reasoningLevel !== "off" &&
         !(model && (model.startsWith("o1") || model.startsWith("o3")))

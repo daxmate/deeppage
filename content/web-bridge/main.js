@@ -313,7 +313,10 @@
     if (!data || typeof data !== "object") return;
     const path = typeof data.p === "string" ? data.p : "";
 
-    if ((path.includes("reasoning") || data.type === "thinking") && typeof data.v === "string") {
+    if (
+      (path.includes("reasoning") || path.includes("thinking") || data.type === "thinking") &&
+      typeof data.v === "string"
+    ) {
       sink(data.v, "thinking");
       return;
     }
@@ -345,6 +348,41 @@
       if (choice.delta.reasoning_content) sink(choice.delta.reasoning_content, "thinking");
       if (choice.delta.content) sink(choice.delta.content);
     }
+  }
+
+  // 上游同一通道可能发「纯增量」也可能发「累积快照」（每次给全量文本）。
+  // 逐通道自适应：与上一条相同 → 丢弃；以上一条为前缀 → 只发新增后缀；否则原样发出。
+  function createDeltaFilter() {
+    const last = new Map();
+    return {
+      push(channel, text) {
+        if (typeof text !== "string" || !text) return "";
+        const key = channel === "thinking" ? "thinking" : "text";
+        const prev = last.get(key) || "";
+        if (text === prev) return "";
+        let out = text;
+        if (prev && text.startsWith(prev)) out = text.slice(prev.length);
+        last.set(key, text);
+        return out;
+      },
+      reset() {
+        last.clear();
+      },
+    };
+  }
+
+  // 把解析器 sink 包成去重出口；emit(text, kind) 只在真有新增文本时被调用。
+  function createFilteredSink(emit) {
+    const filter = createDeltaFilter();
+    return {
+      sink(text, kind) {
+        const out = filter.push(kind, text);
+        if (out) emit(out, kind);
+      },
+      reset() {
+        filter.reset();
+      },
+    };
   }
 
   // 行级 SSE 解析器：push() 可喂任意切分的 chunk（含被截断的事件），end() 冲刷残行。
@@ -430,11 +468,11 @@
     }
     if (!res.body) throw new WebError(ERR.UPSTREAM_ERROR, "empty response body");
 
-    const parser = createSseParser((text, kind) => {
-      if (!text) return;
+    const filtered = createFilteredSink((text, kind) => {
       if (kind === "thinking") send({ op: "delta", id, thinking: text });
       else send({ op: "delta", id, text });
     });
+    const parser = createSseParser(filtered.sink);
 
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
@@ -445,7 +483,9 @@
         parser.push(decoder.decode(next.value, { stream: true }));
       }
       parser.push(decoder.decode());
-      parser.end();
+      const { sawDone } = parser.end();
+      // [DONE] 之后同一通道再来内容即视为新一轮，重置快照记忆
+      if (sawDone) filtered.reset();
     } finally {
       try {
         reader.releaseLock();
@@ -530,6 +570,8 @@
   window.__DP_WEB_MAIN__ = {
     __test: {
       createSseParser,
+      createDeltaFilter,
+      createFilteredSink,
       interpretEvent,
       buildPowHeader,
       solvePow,
