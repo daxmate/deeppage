@@ -293,8 +293,8 @@
   // ==============================================
   const UPLOAD_POLL_INTERVAL_MS = 1000;
   const UPLOAD_POLL_TIMEOUT_MS = 60000;
-  const UPLOAD_OK_STATUS = ["SUCCESS", "PARSED", "DONE", "COMPLETED", "FINISHED", "READY"];
-  const UPLOAD_FAIL_STATUS = ["FAIL", "ERROR", "REJECT", "UNSUPPORT", "INVALID", "EMPTY"];
+  const UPLOAD_OK_STATUS = /^(?:SUCCESS|PARSED|DONE|COMPLETED?|FINISHED|READY)$/;
+  const UPLOAD_FAIL_STATUS = /FAIL|ERROR|REJECT|UNSUPPORT|INVALID|EMPTY/;
 
   function bizData(data) {
     return (data && data.data && data.data.biz_data) || {};
@@ -307,15 +307,27 @@
     return id ? String(id) : "";
   }
 
+  // fetch_files 的 biz_data 可能以三种形状出现：
+  //   1) { files: [...] }  2) 数组 [...]  3) 以 fileId 为 key 的 map / 单个对象
   function readUploadStatus(data, fileId) {
     const biz = bizData(data);
-    if (typeof biz.status === "string") return biz.status.toUpperCase();
-    const list = biz.files || biz.file_list || [];
-    const arr = Array.isArray(list) ? list : [];
-    const hit =
-      arr.find((f) => f && String(f.id || f.file_id) === String(fileId)) || arr[0] || null;
-    if (hit && typeof hit.status === "string") return hit.status.toUpperCase();
-    return "";
+    const list = Array.isArray(biz?.files)
+      ? biz.files
+      : Array.isArray(biz)
+        ? biz
+        : biz && typeof biz === "object" && biz[fileId]
+          ? [biz[fileId]]
+          : biz && (biz.id || biz.file_id)
+            ? [biz]
+            : [];
+    const key = String(fileId);
+    const entry =
+      list.find((file) => file && (String(file.id) === key || String(file.file_id) === key)) ||
+      (list.length === 1 ? list[0] : null);
+    return {
+      status: String(entry?.status || "").toUpperCase(),
+      error: entry?.error_msg || entry?.error || null,
+    };
   }
 
   async function uploadAttachment({ name, mime, dataB64, signal }) {
@@ -359,10 +371,10 @@
       });
       const pollData = await readJson(pollRes);
       if (isLoginCode(pollData && pollData.code)) throw new WebError(ERR.LOGIN_REQUIRED);
-      const status = readUploadStatus(pollData, fileId);
-      if (UPLOAD_OK_STATUS.includes(status)) return fileId;
-      if (UPLOAD_FAIL_STATUS.includes(status)) {
-        throw new WebError(ERR.UPSTREAM_ERROR, "file processing " + status);
+      const state = readUploadStatus(pollData, fileId);
+      if (UPLOAD_OK_STATUS.test(state.status)) return fileId;
+      if (UPLOAD_FAIL_STATUS.test(state.status)) {
+        throw new WebError(ERR.UPSTREAM_ERROR, "file processing " + state.status);
       }
       await new Promise((resolve) => setTimeout(resolve, UPLOAD_POLL_INTERVAL_MS));
     }

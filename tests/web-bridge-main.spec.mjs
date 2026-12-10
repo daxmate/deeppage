@@ -124,58 +124,68 @@ test.describe("网页版 MAIN world 解析器", () => {
 });
 
 test.describe("网页版附件上传", () => {
-  async function installUploadFetch(page, { fail = false } = {}) {
-    await page.evaluate((shouldFail) => {
-      const calls = [];
-      let polls = 0;
-      const json = (obj) =>
-        new Response(JSON.stringify(obj), {
-          status: 200,
-          headers: { "content-type": "application/json" },
-        });
-      window.fetch = async (url, opts = {}) => {
-        const u = String(url);
-        calls.push({
-          url: u,
-          method: opts.method || "GET",
-          headers: opts.headers || {},
-          body: opts.body,
-        });
-        if (u.includes("/api/v0/chat/create_pow_challenge")) {
-          return json({
-            code: 0,
-            data: {
-              biz_data: {
-                challenge: {
-                  algorithm: "DeepSeekHashV1",
-                  challenge: "powtarget",
-                  salt: "salt",
-                  expire_at: 1893456000,
-                  difficulty: 1,
-                },
-              },
-            },
+  async function installUploadFetch(page, { fail = false, shape = "files" } = {}) {
+    await page.evaluate(
+      ({ shouldFail, shape }) => {
+        const makeBiz = (status) => {
+          const entry = { id: "file-1", status };
+          if (shape === "array") return [entry];
+          if (shape === "map") return { "file-1": entry };
+          if (shape === "single") return entry;
+          return { files: [entry] };
+        };
+        const calls = [];
+        let polls = 0;
+        const json = (obj) =>
+          new Response(JSON.stringify(obj), {
+            status: 200,
+            headers: { "content-type": "application/json" },
           });
-        }
-        if (u.endsWith("/api/v0/file/upload_file")) {
-          return json({ code: 0, data: { biz_data: { id: "file-1" } } });
-        }
-        if (u.includes("/api/v0/file/fetch_files")) {
-          polls++;
-          if (shouldFail) {
+        window.fetch = async (url, opts = {}) => {
+          const u = String(url);
+          calls.push({
+            url: u,
+            method: opts.method || "GET",
+            headers: opts.headers || {},
+            body: opts.body,
+          });
+          if (u.includes("/api/v0/chat/create_pow_challenge")) {
             return json({
               code: 0,
-              data: { biz_data: { files: [{ id: "file-1", status: "FAIL" }] } },
+              data: {
+                biz_data: {
+                  challenge: {
+                    algorithm: "DeepSeekHashV1",
+                    challenge: "powtarget",
+                    salt: "salt",
+                    expire_at: 1893456000,
+                    difficulty: 1,
+                  },
+                },
+              },
             });
           }
-          const status = polls >= 2 ? "SUCCESS" : "PROCESSING";
-          return json({ code: 0, data: { biz_data: { files: [{ id: "file-1", status }] } } });
-        }
-        return json({});
-      };
-      window.__dpUploadCalls = calls;
-      window.__dpUploadPolls = () => polls;
-    }, fail);
+          if (u.endsWith("/api/v0/file/upload_file")) {
+            return json({ code: 0, data: { biz_data: { id: "file-1" } } });
+          }
+          if (u.includes("/api/v0/file/fetch_files")) {
+            polls++;
+            if (shouldFail) {
+              return json({
+                code: 0,
+                data: { biz_data: { files: [{ id: "file-1", status: "FAIL" }] } },
+              });
+            }
+            const status = polls >= 2 ? "SUCCESS" : "PROCESSING";
+            return json({ code: 0, data: { biz_data: { files: [{ id: "file-1", status }] } } });
+          }
+          return json({});
+        };
+        window.__dpUploadCalls = calls;
+        window.__dpUploadPolls = () => polls;
+      },
+      { shouldFail: fail, shape }
+    );
   }
 
   test("PoW + multipart + fetch_files 轮询成功后返回 fileId", async ({ page }) => {
@@ -218,6 +228,21 @@ test.describe("网页版附件上传", () => {
     expect(out.xFileSize).toBe("5");
     expect(out.targetPath).toBe("/api/v0/file/upload_file");
     expect(out.polls).toBeGreaterThanOrEqual(2);
+  });
+
+  test("fetch_files 兼容 files / 数组 / id-map / 单对象四种形状", async ({ page }) => {
+    await loadMain(page);
+    for (const shape of ["files", "array", "map", "single"]) {
+      await installUploadFetch(page, { shape });
+      const fileId = await page.evaluate(() =>
+        window.__DP_WEB_MAIN__.__test.uploadAttachment({
+          name: "note.txt",
+          mime: "text/plain",
+          dataB64: "aGVsbG8=",
+        })
+      );
+      expect(fileId).toBe("file-1");
+    }
   });
 
   test("fetch_files 返回 FAIL → 错误码 UPSTREAM_ERROR", async ({ page }) => {

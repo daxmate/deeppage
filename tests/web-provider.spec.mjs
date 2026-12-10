@@ -177,6 +177,24 @@ test.describe("deepseek-web 网页版", () => {
     await expect(page.locator("#__dp-input")).toBeDisabled();
   });
 
+  test("旧 custom 配置未打开设置页 → 后台也按网页版处理", async ({ sw }) => {
+    await sw.evaluate(
+      () =>
+        new Promise((resolve) => {
+          chrome.storage.local.remove("apiKey", () => {
+            chrome.storage.sync.set(
+              { apiProvider: "custom", apiBaseUrl: "http://127.0.0.1:1", apiModel: "x" },
+              resolve
+            );
+          });
+        })
+    );
+    const settings = await sw.evaluate(() =>
+      __DP_SETTINGS_TEST__.get().then((s) => ({ apiProvider: s.apiProvider, apiType: s.apiType }))
+    );
+    expect(settings).toEqual({ apiProvider: "deepseek-web", apiType: "deepseek-web" });
+  });
+
   test("浮动按钮沿用 DeepSeek logo（deepseek-web 不落到齿轮兜底）", async ({ page, sw }) => {
     await useWebProvider(sw);
     await page.goto(TEST_PAGE, { waitUntil: "domcontentloaded" });

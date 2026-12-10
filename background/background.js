@@ -3,7 +3,7 @@
 // Routes API calls — OpenAI or Anthropic format
 // ==============================================
 
-import { API_PROVIDER_MAP as API_PROVIDERS } from "../js/providers.js";
+import { API_PROVIDER_MAP as API_PROVIDERS, isProviderVisible } from "../js/providers.js";
 import { probeWebLogin, streamWebChat } from "./deepseek-web.js";
 
 // ===== 网页版登录小窗（SW 内单例） =====
@@ -303,8 +303,19 @@ async function getSettings() {
     }
     await chrome.storage.sync.remove(["apiKey", "deepseekApiKey"]);
   }
-  const apiProvider = result.apiProvider || "deepseek";
-  const defaults = API_PROVIDERS[apiProvider] || API_PROVIDERS.deepseek;
+  // 收费 provider 已从 UI 隐藏：未设置或已隐藏的旧配置一律回落到网页版
+  //（即使用户从不打开设置页，也不会继续走 API Key 路径）
+  // 测试钩子：fixtures 显式打开后才允许 mock 的隐藏 provider，生产环境永不设置。
+  const allowHiddenForTest =
+    globalThis.__DP_TEST_ALLOW_HIDDEN_PROVIDER__ === true &&
+    result.apiProvider &&
+    API_PROVIDERS[result.apiProvider];
+  const apiProvider = allowHiddenForTest
+    ? result.apiProvider
+    : isProviderVisible(result.apiProvider)
+      ? result.apiProvider
+      : "deepseek-web";
+  const defaults = API_PROVIDERS[apiProvider] || API_PROVIDERS["deepseek-web"];
 
   // For custom, apiType comes from storage; for known providers, from config
   const apiType = apiProvider === "custom" ? result.apiType || "openai" : defaults.type;
@@ -331,6 +342,9 @@ async function getSettings() {
     webSearchEnabled: result.webSearchEnabled === true,
   };
 }
+
+// 测试钩子：读取后台实际生效的设置（不改变生产逻辑）
+globalThis.__DP_SETTINGS_TEST__ = { get: () => getSettings() };
 
 // ===== 流式输出（port 通信） =====
 chrome.runtime.onConnect.addListener((port) => {
@@ -435,9 +449,11 @@ chrome.runtime.onConnect.addListener((port) => {
         } catch (err) {
           try {
             const text =
-              uploadPhase && uploadingName
-                ? "ATTACH_UPLOAD_FAILED|" + uploadingName
-                : err.code || err.message;
+              err.code === "LOGIN_REQUIRED" || err.code === "ABORTED"
+                ? err.code
+                : uploadPhase && uploadingName
+                  ? "ATTACH_UPLOAD_FAILED|" + uploadingName
+                  : err.code || err.message;
             port.postMessage({ type: "error", text });
           } catch {
             // 面板已关闭：忽略

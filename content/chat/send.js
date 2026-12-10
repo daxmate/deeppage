@@ -380,6 +380,8 @@ async function sendMessage(opts = {}) {
         updateHeaderButtons();
       }
       _pendingRetry = { text, thinking: opts.thinking, attachments };
+      // 消息已从内存/界面移除，持久化同步一次，刷新后不会残留
+      await saveCurrentMessages();
       showLoginNotice(true);
       promptWebLogin();
       return;

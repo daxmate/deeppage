@@ -304,6 +304,7 @@ export default [
         Buffer: 'readonly',
         Response: 'readonly',
         __DP_WEBLOGIN_TEST__: 'readonly',
+        __DP_SETTINGS_TEST__: 'readonly',
         __dpWin: 'readonly',
         // page.evaluate 内是浏览器上下文（隔离世界），需要 browser globals
         window: 'readonly',

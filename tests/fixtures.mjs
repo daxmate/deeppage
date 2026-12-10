@@ -44,6 +44,10 @@ export const test = base.extend({
 
   // 配置扩展指向 mock server（custom provider + 本地 baseUrl）
   setupMockApi: async ({ sw }, use) => {
+    // 生产代码已把收费 provider 全部回落到网页版；mock API 用例需要显式打开测试口子
+    await sw.evaluate(() => {
+      globalThis.__DP_TEST_ALLOW_HIDDEN_PROVIDER__ = true;
+    });
     const apply = async (extra = {}) => {
       await sw.evaluate(
         ({ base, extra }) =>
