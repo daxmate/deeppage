@@ -4,6 +4,7 @@
 // ==============================================
 
 import { API_PROVIDER_MAP as API_PROVIDERS } from "../js/providers.js";
+import { probeWebLogin, streamWebChat } from "./deepseek-web.js";
 
 const API_PATHS = {
   openai: "/chat/completions",
@@ -92,11 +93,6 @@ chrome.runtime.onConnect.addListener((port) => {
         reasoningLevel,
         customSystemPrompt,
       } = settings;
-      if (!apiKey) {
-        port.postMessage({ type: "error", text: "NO_API_KEY" });
-        return;
-      }
-
       let systemPrompt = msg.pageContext
         ? `你是一个网页助手。用户正在浏览以下网页，请根据网页内容回答问题。\n\n标题: ${msg.pageContext.title}\nURL: ${msg.pageContext.url}\n\n网页全文：\n${msg.pageContext.text}`
         : "你是一个网页助手。";
@@ -121,6 +117,50 @@ chrome.runtime.onConnect.addListener((port) => {
         systemPrompt += "\n\n" + customSystemPrompt;
       }
       const messages = [{ role: "system", content: systemPrompt }, ...(msg.chatHistory || [])];
+
+      // ===== deepseek-web：免 Key，复用 chat.deepseek.com 登录态（隐藏标签页） =====
+      if (apiType === "deepseek-web") {
+        const controller = new AbortController();
+        port.onDisconnect.addListener(() => controller.abort());
+        try {
+          await streamWebChat({
+            prompt: mergeMessagesToPrompt(messages),
+            thinking: !disableThinking,
+            onDelta: (text) => {
+              try {
+                port.postMessage({ type: "chunk", text });
+              } catch {
+                controller.abort();
+              }
+            },
+            onThinking: (text) => {
+              try {
+                port.postMessage({ type: "reasoning_chunk", text });
+              } catch {
+                controller.abort();
+              }
+            },
+            signal: controller.signal,
+          });
+          try {
+            port.postMessage({ type: "done" });
+          } catch {
+            // 面板已关闭：忽略
+          }
+        } catch (err) {
+          try {
+            port.postMessage({ type: "error", text: err.code || err.message });
+          } catch {
+            // 面板已关闭：忽略
+          }
+        }
+        return;
+      }
+
+      if (!apiKey) {
+        port.postMessage({ type: "error", text: "NO_API_KEY" });
+        return;
+      }
 
       const url = `${baseUrl.replace(/\/+$/, "")}${API_PATHS[apiType]}`;
       const headers =
@@ -231,7 +271,17 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         });
       return true;
     case "checkLogin":
-      getSettings().then(({ apiKey }) => sendResponse({ loggedIn: !!apiKey }));
+      getSettings().then(({ apiKey, apiType }) =>
+        // 网页版免 Key：面板不做登录门禁，未登录时由发送流程返回 LOGIN_REQUIRED
+        sendResponse({ loggedIn: apiType === "deepseek-web" ? true : !!apiKey })
+      );
+      return true;
+    case "webProviderProbe":
+      probeWebLogin()
+        .then(sendResponse)
+        .catch((err) =>
+          sendResponse({ ok: false, code: err.code || "UPSTREAM_ERROR", message: err.message })
+        );
       return true;
     case "testApi":
       testApiConnection()
@@ -269,6 +319,28 @@ chrome.action.onClicked.addListener(() => {
 });
 
 // ===== 辅助函数 =====
+
+// 网页版只接受单条 prompt：system 置顶，其余按 user/assistant 拼接
+// （与 ds-web-proxy/src/server.mjs buildPrompt 的多轮语义一致）
+function mergeMessagesToPrompt(messages) {
+  const system = messages
+    .filter((m) => m.role === "system")
+    .map((m) => String(m.content || ""))
+    .filter(Boolean)
+    .join("\n\n");
+  const rest = messages.filter((m) => m.role !== "system");
+  const parts = [];
+  if (system) parts.push(system);
+  const multiTurn = rest.length > 1;
+  for (const m of rest) {
+    const text = String(m.content || "");
+    if (!text) continue;
+    if (m.role === "user") parts.push(multiTurn ? "User: " + text : text);
+    else if (m.role === "assistant") parts.push("Assistant: " + text);
+    else parts.push(m.role + ": " + text);
+  }
+  return parts.join("\n\n");
+}
 
 function buildBody(apiType, model, messages, stream, params = {}) {
   const {
@@ -469,6 +541,8 @@ async function handleChat(msg) {
 async function generateTitle(msg) {
   const settings = await getSettings();
   const { apiType, baseUrl, apiKey, model, apiProvider } = settings;
+  // 网页版标题生成会额外占用隐藏标签页额度，直接跳过（侧边栏保留截断标题）
+  if (apiType === "deepseek-web") return { text: "" };
   if (!apiKey) throw new Error("NO_API_KEY");
 
   const url = `${baseUrl.replace(/\/+$/, "")}${API_PATHS[apiType]}`;
@@ -502,6 +576,10 @@ async function generateTitle(msg) {
 // ===== 测试 API 连接 =====
 async function testApiConnection() {
   const { apiType, baseUrl, apiKey, model } = await getSettings();
+  if (apiType === "deepseek-web") {
+    const result = await probeWebLogin();
+    return result.ok ? { ok: true, model } : { ok: false, error: result.code || "LOGIN_REQUIRED" };
+  }
   if (!apiKey) return { ok: false, error: "NO_API_KEY" };
 
   const testModel =
@@ -539,6 +617,7 @@ async function testApiConnection() {
 // ===== 获取模型列表 =====
 async function fetchModels() {
   const { apiType, baseUrl, apiKey, model } = await getSettings();
+  if (apiType === "deepseek-web") return { models: [{ id: model || "deepseek-chat" }] };
   if (!apiKey) return { models: [], error: "NO_API_KEY" };
 
   if (apiType === "anthropic") {

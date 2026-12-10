@@ -146,7 +146,12 @@ export default [
   eslintConfigPrettier,
   {
     // ES module 文件：background.js（SW module）、options.js（options.html type=module）、providers.js（被 import）
-    files: ['background/background.js', 'options/options.js', 'js/providers.js'],
+    files: [
+      'background/background.js',
+      'background/deepseek-web.js',
+      'options/options.js',
+      'js/providers.js',
+    ],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'module',
@@ -162,6 +167,7 @@ export default [
         TextDecoder: 'readonly',
         fetch: 'readonly',
         performance: 'readonly',
+        AbortController: 'readonly',
         setTimeout: 'readonly',
         clearTimeout: 'readonly',
         confirm: 'readonly',
@@ -183,7 +189,7 @@ export default [
     },
   },
   {
-    files: ['js/*.js', 'content/*.js', 'content/chat/*.js'],
+    files: ['js/*.js', 'content/*.js', 'content/chat/*.js', 'content/web-bridge/*.js'],
     ignores: ['background/background.js', 'options/options.js', 'js/providers.js'],
     languageOptions: {
       ecmaVersion: 2022,
@@ -200,6 +206,12 @@ export default [
         URL: 'readonly',
         Blob: 'readonly',
         TextDecoder: 'readonly',
+        TextEncoder: 'readonly',
+        WebAssembly: 'readonly',
+        atob: 'readonly',
+        btoa: 'readonly',
+        AbortController: 'readonly',
+        crypto: 'readonly',
         MutationObserver: 'readonly',
         CustomEvent: 'readonly',
         requestAnimationFrame: 'readonly',
@@ -247,7 +259,8 @@ export default [
     },
   },
   {
-    files: ['tests/*.mjs', 'scripts/*.mjs', 'playwright.config.js'],
+    files: ['tests/*.mjs', 'tests/*.js', 'scripts/*.mjs', 'playwright.config.js'],
+    ignores: ['tests/mock-server.js'],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'module',
@@ -259,6 +272,7 @@ export default [
         fetch: 'readonly',
         URL: 'readonly',
         TextDecoder: 'readonly',
+        atob: 'readonly',
         // page.evaluate 内是浏览器上下文（隔离世界），需要 browser globals
         window: 'readonly',
         document: 'readonly',

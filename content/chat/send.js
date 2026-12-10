@@ -283,7 +283,18 @@ async function sendMessage(opts = {}) {
     const loading = document.querySelector(".__dp-loading");
     if (loading) loading.remove();
 
-    const errMsg = err.message === "NO_API_KEY" ? t("errorNoApiKey") : err.message;
+    // 网页版（deepseek-web）错误码 → 界面文案；其余错误原样显示
+    const webErrorKeys = {
+      LOGIN_REQUIRED: "webLoginExpired",
+      NO_TAB: "webErrorNoTab",
+      POW_FAILED: "webErrorPowFailed",
+    };
+    const errMsg =
+      err.message === "NO_API_KEY"
+        ? t("errorNoApiKey")
+        : webErrorKeys[err.message]
+          ? t(webErrorKeys[err.message])
+          : err.message;
     addMsg("assistant", errMsg, { icon: iconError(14) });
     if (err.message === "NO_API_KEY") showLoginNotice(true);
     chatHistory.pop();
