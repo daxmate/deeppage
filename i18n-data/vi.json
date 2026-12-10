@@ -17,6 +17,9 @@
   "aboutVersion": {
     "message": "Phiên bản"
   },
+  "addAction": {
+    "message": "＋ Thêm thao tác"
+  },
   "addButton": {
     "message": "＋ Thêm nút"
   },
@@ -314,8 +317,14 @@
   "promptPlaceholder": {
     "message": "Lời nhắc tự động gửi khi nhấp nút"
   },
+  "quickActionsDesc": {
+    "message": "Câu hỏi một chạm ở đầu bảng trò chuyện; kéo tay cầm để sắp xếp lại."
+  },
   "quickActionsSection": {
     "message": "Nút thao tác nhanh"
+  },
+  "quickActionsTitle": {
+    "message": "Thao tác nhanh"
   },
   "reasoningDesc": {
     "message": "Kiểm soát độ sâu suy nghĩ. Tự động thích ứng theo mô hình"
@@ -356,11 +365,17 @@
   "sectionConfig": {
     "message": "CẤU HÌNH"
   },
+  "sectionOther": {
+    "message": "KHÁC"
+  },
   "sectionPreferences": {
     "message": "TÙY CHỈNH"
   },
   "sectionQuick": {
     "message": "Thao tác nhanh"
+  },
+  "sectionUsage": {
+    "message": "SỬ DỤNG"
   },
   "selAskButton": {
     "message": "Hỏi về đoạn đã chọn"

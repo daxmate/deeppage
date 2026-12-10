@@ -17,6 +17,9 @@
   "aboutVersion": {
     "message": "Версия"
   },
+  "addAction": {
+    "message": "＋ Добавить действие"
+  },
   "addButton": {
     "message": "＋ Добавить кнопку"
   },
@@ -314,8 +317,14 @@
   "promptPlaceholder": {
     "message": "Текст, отправляемый при нажатии кнопки"
   },
+  "quickActionsDesc": {
+    "message": "Вопросы в один клик в верхней части панели чата; перетащите ручку, чтобы изменить порядок."
+  },
   "quickActionsSection": {
     "message": "Кнопки быстрых действий"
+  },
+  "quickActionsTitle": {
+    "message": "Быстрые действия"
   },
   "reasoningDesc": {
     "message": "Управляет глубиной мышления. Автоподстройка по модели"
@@ -356,11 +365,17 @@
   "sectionConfig": {
     "message": "КОНФИГУРАЦИЯ"
   },
+  "sectionOther": {
+    "message": "ПРОЧЕЕ"
+  },
   "sectionPreferences": {
     "message": "НАСТРОЙКИ"
   },
   "sectionQuick": {
     "message": "Быстрые действия"
+  },
+  "sectionUsage": {
+    "message": "ИСПОЛЬЗОВАНИЕ"
   },
   "selAskButton": {
     "message": "Спросить о выделенном"

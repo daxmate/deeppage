@@ -17,6 +17,9 @@
   "aboutVersion": {
     "message": "Versión"
   },
+  "addAction": {
+    "message": "＋ Añadir acción"
+  },
   "addButton": {
     "message": "＋ Añadir botón"
   },
@@ -314,8 +317,14 @@
   "promptPlaceholder": {
     "message": "Indicación enviada al hacer clic en el botón"
   },
+  "quickActionsDesc": {
+    "message": "Preguntas de un clic en la parte superior del panel de chat; arrastra el asa para reordenar."
+  },
   "quickActionsSection": {
     "message": "Botones de acción rápida"
+  },
+  "quickActionsTitle": {
+    "message": "Acciones rápidas"
   },
   "reasoningDesc": {
     "message": "Controla la profundidad de pensamiento. Se adapta por modelo"
@@ -356,11 +365,17 @@
   "sectionConfig": {
     "message": "CONFIGURACIÓN"
   },
+  "sectionOther": {
+    "message": "OTROS"
+  },
   "sectionPreferences": {
     "message": "PREFERENCIAS"
   },
   "sectionQuick": {
     "message": "Acciones rápidas"
+  },
+  "sectionUsage": {
+    "message": "USO"
   },
   "selAskButton": {
     "message": "Preguntar sobre selección"

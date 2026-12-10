@@ -17,6 +17,9 @@
   "aboutVersion": {
     "message": "バージョン"
   },
+  "addAction": {
+    "message": "＋ アクションを追加"
+  },
   "addButton": {
     "message": "＋ ボタンを追加"
   },
@@ -314,8 +317,14 @@
   "promptPlaceholder": {
     "message": "ボタンクリック時に送信されるプロンプト"
   },
+  "quickActionsDesc": {
+    "message": "チャットパネル上部のワンクリック質問。左のハンドルをドラッグして並べ替えます。"
+  },
   "quickActionsSection": {
     "message": "クイックアクションボタン"
+  },
+  "quickActionsTitle": {
+    "message": "クイックアクション"
   },
   "reasoningDesc": {
     "message": "モデルの思考深度を制御。モデルに応じて自動調整"
@@ -356,11 +365,17 @@
   "sectionConfig": {
     "message": "設定"
   },
+  "sectionOther": {
+    "message": "その他"
+  },
   "sectionPreferences": {
     "message": "環境設定"
   },
   "sectionQuick": {
     "message": "クイック操作"
+  },
+  "sectionUsage": {
+    "message": "使用"
   },
   "selAskButton": {
     "message": "選択部分について質問"

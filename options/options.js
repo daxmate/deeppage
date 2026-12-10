@@ -177,46 +177,196 @@ function setTestStatus(statusEl, icon, text, color) {
   statusEl.querySelector("span").textContent = text;
   statusEl.style.color = color;
 }
-// ---- 渲染卡片列表 ----
-function render() {
-  container.innerHTML = "";
-  actions.forEach((action, i) => {
-    const card = document.createElement("div");
-    card.className = "action-card";
-    card.innerHTML = `
-      <div class="action-card-header">
-        <span class="action-card-drag" draggable="true" title="${t("dragSortHint")}">⠿</span>
-        <span class="action-card-index">${i + 1}</span>
-        <input class="action-card-label-input" type="text" placeholder="${t("buttonLabelPlaceholder")}" />
-        <button class="action-card-del" title="${t("deleteButton")}">${iconClose(12)}</button>
-      </div>
-      <div class="action-card-body">
-        <label>${t("promptLabel")}</label>
-        <textarea class="fld-prompt" rows="2" placeholder="${t("promptPlaceholder")}"></textarea>
-        <label>${t("thinkingModeLabel")}</label>
-        <select class="fld-thinking">
-          <option value="default">${t("thinkingFollowGlobal")}</option>
-          <option value="off">${t("thinkingOff")}</option>
-        </select>
-      </div>
-    `;
-    card.querySelector(".action-card-label-input").value = action.label || "";
-    card.querySelector(".fld-prompt").value = action.prompt || "";
-    card.querySelector(".fld-thinking").value = action.thinking || "default";
-    card.querySelector(".action-card-del").addEventListener("click", () => {
-      actions.splice(i, 1);
-      render();
-    });
-    container.appendChild(card);
+// ---- 快捷动作：列表 + 手风琴 ----
+let expandedIndex = null; // 当前展开行（仅内存态，刷新页面后默认全部收起）
+
+// 名称输入框按文字实际宽度自适应（无边框可编辑）
+let _measureCtx = null;
+function measureLabelWidth(text) {
+  if (!_measureCtx) {
+    const canvas = document.createElement("canvas");
+    _measureCtx = canvas.getContext("2d");
+    _measureCtx.font = "600 13.5px -apple-system, 'Segoe UI', system-ui, sans-serif";
+  }
+  const width = _measureCtx.measureText(text || "").width;
+  return Math.round(Math.min(220, Math.max(56, width + 18)));
+}
+
+const EMOJI_LEAD_RE = /^(?:\p{Extended_Pictographic}|\p{Emoji_Presentation})/u;
+
+// 行头图标：label 以 emoji 开头时用该 emoji，否则用统一的 ✦
+function actionIcon(label) {
+  const match = (label || "").trim().match(EMOJI_LEAD_RE);
+  return match ? match[0] : "✦";
+}
+
+// 提示词摘要：取前 30 字，单行省略交给 CSS
+function promptSummary(prompt) {
+  return Array.from(prompt || "")
+    .slice(0, 30)
+    .join("");
+}
+
+// 读取 DOM 中全部行（含折叠行）→ actions 结构
+function readAllCards() {
+  return [...container.querySelectorAll(".action-card")].map((card) => {
+    const thinkingBtn = card.querySelector(".qa-seg button.on");
+    return {
+      label: card.querySelector(".action-card-label-input").value.trim(),
+      prompt: card.querySelector(".fld-prompt").value.trim(),
+      thinking: thinkingBtn ? thinkingBtn.dataset.thinking : "default",
+    };
   });
 }
 
-// ---- 快捷按钮拖拽排序（原生 HTML5 DnD，把手触发） ----
+// 思考模式标签：仅 thinking === "off" 时显示「关闭思考」
+function syncThinkingTag(card, thinking) {
+  const head = card.querySelector(".qa-head");
+  const delBtn = card.querySelector(".action-card-del");
+  let tag = card.querySelector(".qa-tag");
+  if (thinking === "off") {
+    if (!tag) {
+      tag = document.createElement("span");
+      tag.className = "qa-tag";
+      tag.textContent = t("thinkingOff");
+      head.insertBefore(tag, delBtn);
+    }
+  } else if (tag) {
+    tag.remove();
+  }
+}
+
+// ---- 渲染列表（同时间只展开一条） ----
+function render() {
+  container.innerHTML = "";
+  actions.forEach((action, i) => {
+    const isOpen = i === expandedIndex;
+    const card = document.createElement("div");
+    card.className = "action-card qa-row" + (isOpen ? " qa-open" : "");
+    // 模板内不含用户文本，label / prompt 一律走 value / textContent（防 XSS）
+    card.innerHTML = `
+      <div class="qa-head" role="button" tabindex="0">
+        <span class="qa-drag action-card-drag" draggable="true">⠿</span>
+        <span class="qa-ic"></span>
+        <input class="qa-name action-card-label-input" type="text" />
+        <span class="qa-sum"></span>
+        <button class="qa-del action-card-del" type="button">×</button>
+        <span class="qa-chev">›</span>
+      </div>
+      <div class="qa-body">
+        <div>
+          <div class="qa-field-label"></div>
+          <textarea class="fld-prompt" rows="2"></textarea>
+        </div>
+        <div class="qa-foot">
+          <span class="qa-field-label"></span>
+          <div class="qa-seg" role="group">
+            <button type="button" data-thinking="default"></button>
+            <button type="button" data-thinking="off"></button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const head = card.querySelector(".qa-head");
+    const dragHandle = card.querySelector(".qa-drag");
+    const nameInput = card.querySelector(".action-card-label-input");
+    const delBtn = card.querySelector(".action-card-del");
+    const seg = card.querySelector(".qa-seg");
+    const body = card.querySelector(".qa-body");
+
+    body.id = "qa-body-" + i;
+    head.setAttribute("aria-expanded", String(isOpen));
+    head.setAttribute("aria-controls", body.id);
+
+    dragHandle.title = t("dragSortHint");
+    card.querySelector(".qa-ic").textContent = actionIcon(action.label);
+    nameInput.placeholder = t("buttonLabelPlaceholder");
+    nameInput.setAttribute("aria-label", t("buttonLabelPlaceholder"));
+    nameInput.value = action.label || "";
+    nameInput.style.width = measureLabelWidth(action.label) + "px";
+    card.querySelector(".qa-sum").textContent = promptSummary(action.prompt);
+    delBtn.title = t("deleteButton");
+    delBtn.setAttribute("aria-label", t("deleteButton"));
+
+    const fieldLabels = body.querySelectorAll(".qa-field-label");
+    fieldLabels[0].textContent = t("promptLabel");
+    fieldLabels[1].textContent = t("thinkingModeLabel");
+
+    const textarea = card.querySelector(".fld-prompt");
+    textarea.placeholder = t("promptPlaceholder");
+    textarea.value = action.prompt || "";
+
+    const thinking = action.thinking || "default";
+    seg.querySelectorAll("button").forEach((btn) => {
+      btn.textContent =
+        btn.dataset.thinking === "off" ? t("thinkingOff") : t("thinkingFollowGlobal");
+      btn.classList.toggle("on", btn.dataset.thinking === thinking);
+    });
+    if (thinking === "off") {
+      const tag = document.createElement("span");
+      tag.className = "qa-tag";
+      tag.textContent = t("thinkingOff");
+      head.insertBefore(tag, delBtn);
+    }
+
+    head.addEventListener("click", (e) => {
+      if (e.target.closest(".qa-drag, .qa-del, .action-card-label-input")) return;
+      toggleExpand(i);
+    });
+    head.addEventListener("keydown", (e) => {
+      if (e.target !== head) return;
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleExpand(i);
+      }
+    });
+    nameInput.addEventListener("click", (e) => e.stopPropagation());
+    nameInput.addEventListener("keydown", (e) => {
+      e.stopPropagation();
+      if (e.key === "Enter") {
+        e.preventDefault();
+        nameInput.blur(); // 回车即保存（input 事件已落盘），失焦同样生效
+      }
+    });
+    delBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      removeAction(i);
+    });
+    seg.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-thinking]");
+      if (!btn) return;
+      seg.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === btn));
+      syncThinkingTag(card, btn.dataset.thinking);
+      autoSave();
+    });
+
+    container.appendChild(card);
+  });
+  container.appendChild(btnAdd); // 「添加动作」固定为列表末行
+}
+
+function toggleExpand(index) {
+  actions = readAllCards();
+  expandedIndex = expandedIndex === index ? null : index;
+  render();
+}
+
+function removeAction(index) {
+  actions = readAllCards();
+  actions.splice(index, 1);
+  if (expandedIndex === index) expandedIndex = null;
+  else if (expandedIndex !== null && expandedIndex > index) expandedIndex -= 1;
+  render();
+  autoSave();
+}
+
+// ---- 快捷动作拖拽排序（原生 HTML5 DnD，把手触发） ----
 container.addEventListener("dragstart", (e) => {
   const handle = e.target.closest(".action-card-drag");
   const card = handle && handle.closest(".action-card");
   if (!card) return;
-  dragIndex = [...container.children].indexOf(card);
+  dragIndex = [...container.querySelectorAll(".action-card")].indexOf(card);
   card.classList.add("dragging");
   e.dataTransfer.effectAllowed = "move";
   // Firefox 需要 setData 才会启动拖拽
@@ -224,10 +374,11 @@ container.addEventListener("dragstart", (e) => {
 });
 
 container.addEventListener("dragover", (e) => {
+  if (dragIndex === null) return;
+  const card = e.target.closest && e.target.closest(".action-card");
+  if (!card) return;
   e.preventDefault(); // 允许 drop
-  const card = e.target.closest(".action-card");
-  if (!card || dragIndex === null) return;
-  const cards = [...container.children];
+  const cards = [...container.querySelectorAll(".action-card")];
   const targetIndex = cards.indexOf(card);
   if (targetIndex === -1 || targetIndex === dragIndex) return;
   const dragged = cards[dragIndex];
@@ -243,27 +394,20 @@ container.addEventListener("drop", (e) => {
   e.preventDefault();
   if (dragIndex === null) return;
   dragIndex = null;
-  // 从当前 DOM 顺序重建 actions（dragover 已实时重排 DOM，render 依赖 actions 数组）
-  const reordered = [];
-  container.querySelectorAll(".action-card").forEach((card) => {
-    const label = card.querySelector(".action-card-label-input").value.trim();
-    const prompt = card.querySelector(".fld-prompt").value.trim();
-    const thinking = card.querySelector(".fld-thinking").value;
-    if (label) reordered.push({ label, prompt, thinking });
-  });
-  actions = reordered;
-  render(); // 刷新序号
+  // 从当前 DOM 顺序重建 actions（dragover 已实时重排 DOM）
+  actions = readAllCards().filter((a) => a.label);
+  expandedIndex = null;
+  render();
   autoSave(); // 持久化新顺序 → quickActions
 });
 
 container.addEventListener("dragend", () => {
   container.querySelectorAll(".action-card").forEach((c) => c.classList.remove("dragging"));
   if (dragIndex !== null) {
-    // 拖拽取消（drop 落在卡片外）：DOM 已在 dragover 中被实时重排，恢复原顺序
+    // 拖拽取消（drop 落在卡片外）：按 actions 恢复原顺序
     dragIndex = null;
     render();
   }
-  dragIndex = null;
 });
 
 // ---- Range slider helpers ----
@@ -668,12 +812,20 @@ document.getElementById("refreshModelsBtn").addEventListener("click", async () =
   btn.textContent = "↻";
 });
 
-// ---- 添加按钮 ----
+// ---- 添加动作（列表末行）：新建后自动展开新行 ----
 btnAdd.addEventListener("click", () => {
-  actions.push({ label: t("newButtonLabel"), prompt: "" });
+  actions = readAllCards();
+  actions.push({ label: t("newButtonLabel"), prompt: "", thinking: "default" });
+  expandedIndex = actions.length - 1;
   render();
+  autoSave();
   const cards = container.querySelectorAll(".action-card");
-  if (cards.length) cards[cards.length - 1].scrollIntoView({ behavior: "smooth" });
+  const last = cards[cards.length - 1];
+  if (!last) return;
+  last.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  const nameInput = last.querySelector(".action-card-label-input");
+  nameInput.focus();
+  nameInput.select();
 });
 
 // ---- 自动保存 ----
@@ -692,14 +844,7 @@ function autoSave() {
   const apiKey = document.getElementById("apiKey").value.trim();
   const model = document.getElementById("apiModel").value.trim();
 
-  const cards = container.querySelectorAll(".action-card");
-  const cleaned = [];
-  cards.forEach((card) => {
-    const label = card.querySelector(".action-card-label-input").value.trim();
-    const prompt = card.querySelector(".fld-prompt").value.trim();
-    const thinking = card.querySelector(".fld-thinking").value;
-    if (label) cleaned.push({ label, prompt, thinking });
-  });
+  const cleaned = readAllCards().filter((a) => a.label);
 
   // 🔒 API Key 仅存本地，其余设置仍同步
   if (apiKey) {
@@ -757,7 +902,12 @@ document.getElementById("reasoning-level").addEventListener("change", autoSave);
 document.getElementById("custom-system-prompt").addEventListener("change", autoSave);
 
 // Quick action card changes (delegated — read DOM, no re-render to keep focus)
-container.addEventListener("input", autoSave);
+container.addEventListener("input", (e) => {
+  if (e.target.classList.contains("action-card-label-input")) {
+    e.target.style.width = measureLabelWidth(e.target.value) + "px";
+  }
+  autoSave();
+});
 
 // Language change already handles saving via setStoredLanguage
 

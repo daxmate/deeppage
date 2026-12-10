@@ -17,6 +17,9 @@
   "aboutVersion": {
     "message": "版本"
   },
+  "addAction": {
+    "message": "＋ 添加动作"
+  },
   "addButton": {
     "message": "＋ 添加按钮"
   },
@@ -314,8 +317,14 @@
   "promptPlaceholder": {
     "message": "点击按钮时自动输入的提示词"
   },
+  "quickActionsDesc": {
+    "message": "对话面板顶部的一键提问；拖动左侧手柄调整顺序。"
+  },
   "quickActionsSection": {
     "message": "快捷操作按钮"
+  },
+  "quickActionsTitle": {
+    "message": "快捷动作"
   },
   "reasoningDesc": {
     "message": "控制模型的思考深度，部分模型自动适配"
@@ -356,11 +365,17 @@
   "sectionConfig": {
     "message": "配置"
   },
+  "sectionOther": {
+    "message": "其他"
+  },
   "sectionPreferences": {
     "message": "偏好"
   },
   "sectionQuick": {
     "message": "快捷按钮"
+  },
+  "sectionUsage": {
+    "message": "使用"
   },
   "selAskButton": {
     "message": "对此段提问"
@@ -420,7 +435,7 @@
     "message": "外观"
   },
   "tabQuick": {
-    "message": "快捷按钮"
+    "message": "快捷动作"
   },
   "tabSiteAccess": {
     "message": "站点访问"

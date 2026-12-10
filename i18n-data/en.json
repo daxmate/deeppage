@@ -17,6 +17,9 @@
   "aboutVersion": {
     "message": "Version"
   },
+  "addAction": {
+    "message": "＋ Add Action"
+  },
   "addButton": {
     "message": "＋ Add Button"
   },
@@ -314,8 +317,14 @@
   "promptPlaceholder": {
     "message": "Prompt text sent when button is clicked"
   },
+  "quickActionsDesc": {
+    "message": "One-click prompts at the top of the chat panel; drag the handle to reorder."
+  },
   "quickActionsSection": {
     "message": "Quick Action Buttons"
+  },
+  "quickActionsTitle": {
+    "message": "Quick Actions"
   },
   "reasoningDesc": {
     "message": "Control the model's thinking depth. Auto-adapts per model"
@@ -356,11 +365,17 @@
   "sectionConfig": {
     "message": "CONFIGURATION"
   },
+  "sectionOther": {
+    "message": "OTHER"
+  },
   "sectionPreferences": {
     "message": "PREFERENCES"
   },
   "sectionQuick": {
     "message": "Quick Actions"
+  },
+  "sectionUsage": {
+    "message": "USAGE"
   },
   "selAskButton": {
     "message": "Ask about selection"

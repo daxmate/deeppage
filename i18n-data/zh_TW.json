@@ -17,6 +17,9 @@
   "aboutVersion": {
     "message": "版本"
   },
+  "addAction": {
+    "message": "＋ 新增動作"
+  },
   "addButton": {
     "message": "＋ 新增按鈕"
   },
@@ -314,8 +317,14 @@
   "promptPlaceholder": {
     "message": "點擊按鈕時自動輸入的提示詞"
   },
+  "quickActionsDesc": {
+    "message": "對話面板頂部的一鍵提問；拖動左側手柄調整順序。"
+  },
   "quickActionsSection": {
     "message": "快速操作按鈕"
+  },
+  "quickActionsTitle": {
+    "message": "快捷動作"
   },
   "reasoningDesc": {
     "message": "控制模型的思考深度，部分模型自動適配"
@@ -356,11 +365,17 @@
   "sectionConfig": {
     "message": "配置"
   },
+  "sectionOther": {
+    "message": "其他"
+  },
   "sectionPreferences": {
     "message": "偏好"
   },
   "sectionQuick": {
     "message": "快捷按鈕"
+  },
+  "sectionUsage": {
+    "message": "使用"
   },
   "selAskButton": {
     "message": "對此段提問"
@@ -420,7 +435,7 @@
     "message": "外觀"
   },
   "tabQuick": {
-    "message": "快捷按鈕"
+    "message": "快捷動作"
   },
   "tabSiteAccess": {
     "message": "站點訪問"

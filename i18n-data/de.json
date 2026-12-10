@@ -17,6 +17,9 @@
   "aboutVersion": {
     "message": "Version"
   },
+  "addAction": {
+    "message": "＋ Aktion hinzufügen"
+  },
   "addButton": {
     "message": "＋ Button hinzufügen"
   },
@@ -314,8 +317,14 @@
   "promptPlaceholder": {
     "message": "Text, der beim Klicken auf den Button gesendet wird"
   },
+  "quickActionsDesc": {
+    "message": "Ein-Klick-Fragen oben im Chat-Panel; zum Sortieren am Griff ziehen."
+  },
   "quickActionsSection": {
     "message": "Schnellaktion-Buttons"
+  },
+  "quickActionsTitle": {
+    "message": "Schnellaktionen"
   },
   "reasoningDesc": {
     "message": "Steuert die Denktiefe. Pro Modell automatisch angepasst"
@@ -356,11 +365,17 @@
   "sectionConfig": {
     "message": "KONFIGURATION"
   },
+  "sectionOther": {
+    "message": "SONSTIGES"
+  },
   "sectionPreferences": {
     "message": "EINSTELLUNGEN"
   },
   "sectionQuick": {
     "message": "Schnellaktionen"
+  },
+  "sectionUsage": {
+    "message": "NUTZUNG"
   },
   "selAskButton": {
     "message": "Auswahl befragen"
