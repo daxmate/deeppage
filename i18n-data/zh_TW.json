@@ -469,5 +469,32 @@
   },
   "welcomeMessage": {
     "message": "👋 你好，我是 DeepPage。選取網頁上的文字，或直接向我提問。"
+  },
+  "providerDeepSeekWeb": {
+    "message": "DeepSeek 網頁版（免 Key）"
+  },
+  "webLoginStatus": {
+    "message": "登入狀態"
+  },
+  "webLoginCheck": {
+    "message": "檢查登入"
+  },
+  "webLoginOk": {
+    "message": "已登入"
+  },
+  "webLoginExpired": {
+    "message": "需要登入 chat.deepseek.com"
+  },
+  "webLoginHint": {
+    "message": "請先在瀏覽器中開啟 chat.deepseek.com 並登入"
+  },
+  "webNoKeyNeeded": {
+    "message": "免 API Key，使用 chat.deepseek.com 的登入狀態"
+  },
+  "webErrorNoTab": {
+    "message": "無法開啟 chat.deepseek.com 分頁"
+  },
+  "webErrorPowFailed": {
+    "message": "網頁版驗證失敗，請重試"
   }
 }

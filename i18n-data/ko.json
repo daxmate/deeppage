@@ -469,5 +469,32 @@
   },
   "welcomeMessage": {
     "message": "👋 안녕하세요, DeepPage입니다. 페이지의 텍스트를 선택하거나 바로 질문해 주세요."
+  },
+  "providerDeepSeekWeb": {
+    "message": "DeepSeek 웹 (API 키 불필요)"
+  },
+  "webLoginStatus": {
+    "message": "로그인 상태"
+  },
+  "webLoginCheck": {
+    "message": "로그인 확인"
+  },
+  "webLoginOk": {
+    "message": "로그인됨"
+  },
+  "webLoginExpired": {
+    "message": "chat.deepseek.com 에 로그인하세요"
+  },
+  "webLoginHint": {
+    "message": "먼저 브라우저에서 chat.deepseek.com 을 열고 로그인하세요"
+  },
+  "webNoKeyNeeded": {
+    "message": "API 키 불필요 - chat.deepseek.com 로그인 상태 사용"
+  },
+  "webErrorNoTab": {
+    "message": "chat.deepseek.com 탭을 열 수 없습니다"
+  },
+  "webErrorPowFailed": {
+    "message": "웹 버전 검증에 실패했습니다. 다시 시도하세요"
   }
 }

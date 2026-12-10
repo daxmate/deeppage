@@ -469,5 +469,32 @@
   },
   "welcomeMessage": {
     "message": "👋 Hi, I'm DeepPage. Select any text on the page, or just ask me anything."
+  },
+  "providerDeepSeekWeb": {
+    "message": "DeepSeek Web (no API key)"
+  },
+  "webLoginStatus": {
+    "message": "Login status"
+  },
+  "webLoginCheck": {
+    "message": "Check login"
+  },
+  "webLoginOk": {
+    "message": "Logged in"
+  },
+  "webLoginExpired": {
+    "message": "Please log in at chat.deepseek.com"
+  },
+  "webLoginHint": {
+    "message": "Open chat.deepseek.com in a browser and log in first"
+  },
+  "webNoKeyNeeded": {
+    "message": "No API key needed - uses your chat.deepseek.com session"
+  },
+  "webErrorNoTab": {
+    "message": "Could not open a chat.deepseek.com tab"
+  },
+  "webErrorPowFailed": {
+    "message": "Web verification failed, please retry"
   }
 }

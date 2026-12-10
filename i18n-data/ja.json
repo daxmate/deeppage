@@ -469,5 +469,32 @@
   },
   "welcomeMessage": {
     "message": "👋 こんにちは、DeepPage です。ページ上の文字を選択するか、そのまま質問してください。"
+  },
+  "providerDeepSeekWeb": {
+    "message": "DeepSeek Web（APIキー不要）"
+  },
+  "webLoginStatus": {
+    "message": "ログイン状態"
+  },
+  "webLoginCheck": {
+    "message": "ログイン確認"
+  },
+  "webLoginOk": {
+    "message": "ログイン済み"
+  },
+  "webLoginExpired": {
+    "message": "chat.deepseek.com にログインしてください"
+  },
+  "webLoginHint": {
+    "message": "先にブラウザで chat.deepseek.com を開いてログインしてください"
+  },
+  "webNoKeyNeeded": {
+    "message": "APIキー不要 - chat.deepseek.com のログイン状態を使用"
+  },
+  "webErrorNoTab": {
+    "message": "chat.deepseek.com のタブを開けませんでした"
+  },
+  "webErrorPowFailed": {
+    "message": "ウェブ版の検証に失敗しました。再試行してください"
   }
 }

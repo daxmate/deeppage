@@ -469,5 +469,32 @@
   },
   "welcomeMessage": {
     "message": "👋 Hola, soy DeepPage. Selecciona texto en la página o simplemente hazme una pregunta."
+  },
+  "providerDeepSeekWeb": {
+    "message": "DeepSeek Web (sin clave API)"
+  },
+  "webLoginStatus": {
+    "message": "Estado de sesión"
+  },
+  "webLoginCheck": {
+    "message": "Comprobar sesión"
+  },
+  "webLoginOk": {
+    "message": "Sesión iniciada"
+  },
+  "webLoginExpired": {
+    "message": "Inicia sesión en chat.deepseek.com"
+  },
+  "webLoginHint": {
+    "message": "Abre chat.deepseek.com en el navegador e inicia sesión primero"
+  },
+  "webNoKeyNeeded": {
+    "message": "Sin clave API: usa tu sesión de chat.deepseek.com"
+  },
+  "webErrorNoTab": {
+    "message": "No se pudo abrir una pestaña de chat.deepseek.com"
+  },
+  "webErrorPowFailed": {
+    "message": "Falló la verificación web, inténtalo de nuevo"
   }
 }

@@ -469,5 +469,32 @@
   },
   "welcomeMessage": {
     "message": "👋 Привет, я DeepPage. Выделите текст на странице или просто задайте мне вопрос."
+  },
+  "providerDeepSeekWeb": {
+    "message": "DeepSeek Web (без API-ключа)"
+  },
+  "webLoginStatus": {
+    "message": "Статус входа"
+  },
+  "webLoginCheck": {
+    "message": "Проверить вход"
+  },
+  "webLoginOk": {
+    "message": "Вход выполнен"
+  },
+  "webLoginExpired": {
+    "message": "Войдите на chat.deepseek.com"
+  },
+  "webLoginHint": {
+    "message": "Сначала откройте chat.deepseek.com в браузере и войдите"
+  },
+  "webNoKeyNeeded": {
+    "message": "API-ключ не нужен - используется сессия chat.deepseek.com"
+  },
+  "webErrorNoTab": {
+    "message": "Не удалось открыть вкладку chat.deepseek.com"
+  },
+  "webErrorPowFailed": {
+    "message": "Проверка веб-версии не удалась, повторите попытку"
   }
 }

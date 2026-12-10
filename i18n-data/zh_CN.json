@@ -469,5 +469,32 @@
   },
   "welcomeMessage": {
     "message": "👋 你好，我是 DeepPage。选中网页上的文字，或直接向我提问。"
+  },
+  "providerDeepSeekWeb": {
+    "message": "DeepSeek 网页版（免 Key）"
+  },
+  "webLoginStatus": {
+    "message": "登录状态"
+  },
+  "webLoginCheck": {
+    "message": "检查登录"
+  },
+  "webLoginOk": {
+    "message": "已登录"
+  },
+  "webLoginExpired": {
+    "message": "需要登录 chat.deepseek.com"
+  },
+  "webLoginHint": {
+    "message": "请先在浏览器中打开 chat.deepseek.com 并登录"
+  },
+  "webNoKeyNeeded": {
+    "message": "免 API Key，使用 chat.deepseek.com 的登录态"
+  },
+  "webErrorNoTab": {
+    "message": "无法打开 chat.deepseek.com 标签页"
+  },
+  "webErrorPowFailed": {
+    "message": "网页版校验失败，请重试"
   }
 }

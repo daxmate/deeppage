@@ -82,13 +82,23 @@
           <input type="text" id="apiBaseUrl" placeholder="https://api.deepseek.com/v1" autocomplete="off" style="width:220px" />
         </div>
       </div>
-      <div class="settings-row">
+      <div class="settings-row" id="api-key-row">
         <div>
           <div class="settings-row-label"><span id="l10n-apiKeyLabel">API Key</span></div>
           <div class="settings-row-desc"><a href="" target="_blank" id="apiKeyLink"><span id="l10n-getApiKeyLink">Get API Key</span></a></div>
         </div>
         <div class="settings-row-control">
           <input type="password" id="apiKey" placeholder="sk-..." autocomplete="off" style="width:220px" />
+        </div>
+      </div>
+      <div class="settings-row" id="web-login-row" style="display:none">
+        <div>
+          <div class="settings-row-label"><span id="l10n-webLoginStatus">Login status</span></div>
+          <div class="settings-row-desc"><span id="l10n-webNoKeyNeeded">No API key needed</span></div>
+        </div>
+        <div class="settings-row-control" style="display:flex;align-items:center;gap:8px">
+          <button id="webLoginBtn" class="btn-test"><span id="l10n-webLoginCheck">Check login</span></button>
+          <span id="webLoginResult"></span>
         </div>
       </div>
       <div class="settings-row">

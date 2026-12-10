@@ -98,7 +98,10 @@ function populateProviderSelect() {
   API_PROVIDERS.forEach((p) => {
     const opt = document.createElement("option");
     opt.value = p.id;
-    opt.textContent = p.label || t("customLabel") || "Custom";
+    opt.textContent =
+      p.id === "deepseek-web"
+        ? t("providerDeepSeekWeb") || p.label
+        : p.label || t("customLabel") || "Custom";
     select.appendChild(opt);
   });
 }
@@ -106,6 +109,17 @@ function populateProviderSelect() {
 function updateApiUI(providerId) {
   const p = getProvider(providerId);
   if (!p) return;
+
+  // 免 Key 的网页版：隐藏 API Key 行，改为显示登录状态行
+  const isWeb = p.type === "deepseek-web";
+  const keyRow = document.getElementById("api-key-row");
+  const webRow = document.getElementById("web-login-row");
+  if (keyRow) keyRow.style.display = isWeb ? "none" : "";
+  if (webRow) webRow.style.display = isWeb ? "" : "none";
+  if (isWeb) {
+    const result = document.getElementById("webLoginResult");
+    if (result) result.textContent = "";
+  }
 
   // Base URL
   const baseUrlInput = document.getElementById("apiBaseUrl");
@@ -519,6 +533,29 @@ if (maxContextInput) {
 }
 
 // ---- 测试连接 ----
+// 网页版没有 API 端点可测：直接查 chat.deepseek.com 登录状态
+async function checkWebLogin(btn, statusEl) {
+  btn.disabled = true;
+  btn.textContent = (t("webLoginCheck") || "Check login") + "...";
+  try {
+    const resp = await chrome.runtime.sendMessage({ action: "webProviderProbe" });
+    if (resp && resp.ok) {
+      setTestStatus(statusEl, iconSuccess(14), t("webLoginOk") || "Logged in", "#34d399");
+    } else {
+      const msg = (t("webLoginExpired") || "Login required") + " · " + (t("webLoginHint") || "");
+      setTestStatus(statusEl, iconError(14), msg, "#f87171");
+    }
+  } catch (err) {
+    setTestStatus(statusEl, iconError(14), err.message, "#f87171");
+  }
+  btn.disabled = false;
+  btn.textContent = t("webLoginCheck") || "Check login";
+}
+
+document.getElementById("webLoginBtn").addEventListener("click", () => {
+  checkWebLogin(document.getElementById("webLoginBtn"), document.getElementById("webLoginResult"));
+});
+
 document.getElementById("testApiBtn").addEventListener("click", async () => {
   const btn = document.getElementById("testApiBtn");
   const statusEl = document.getElementById("testApiStatus");
@@ -528,6 +565,11 @@ document.getElementById("testApiBtn").addEventListener("click", async () => {
 
   const providerId = document.getElementById("apiProvider").value;
   const provider = getProvider(providerId);
+  if (provider && provider.type === "deepseek-web") {
+    // 免 Key 提供商：复用「检查登录」，不做 API 探测
+    await checkWebLogin(btn, statusEl);
+    return;
+  }
   const apiType =
     providerId === "custom" ? document.getElementById("apiType").value : provider.type;
   const baseUrl = document.getElementById("apiBaseUrl").value.trim();
@@ -598,6 +640,9 @@ document.getElementById("testApiBtn").addEventListener("click", async () => {
 // ---- 刷新模型列表 ----
 document.getElementById("refreshModelsBtn").addEventListener("click", async () => {
   const btn = document.getElementById("refreshModelsBtn");
+  const provider = getProvider(document.getElementById("apiProvider").value);
+  // 网页版模型固定（deepseek-chat），没有 /models 可拉
+  if (provider && provider.type === "deepseek-web") return;
   btn.textContent = "⟳";
   btn.disabled = true;
   try {
