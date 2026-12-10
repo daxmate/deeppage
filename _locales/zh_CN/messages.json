@@ -505,5 +505,14 @@
   },
   "webErrorPowFailed": {
     "message": "网页版校验失败，请重试"
+  },
+  "darkModeToggle": {
+    "message": "切换深色模式"
+  },
+  "refreshModelsTitle": {
+    "message": "刷新模型列表"
+  },
+  "contextTruncated": {
+    "message": "…（页面内容过长已截取）"
   }
 }

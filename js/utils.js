@@ -77,7 +77,7 @@ function extractPageContent() {
     .replace(/\n{3,}/g, "\n\n")
     .trim();
   if (text.length > _dpMaxContextLen) {
-    text = text.slice(0, _dpMaxContextLen) + "\n\n...（已截取）";
+    text = text.slice(0, _dpMaxContextLen) + "\n\n" + (t("contextTruncated") || "...（已截取）");
   }
   return { title: document.title, url: location.href, text };
 }

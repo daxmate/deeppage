@@ -505,5 +505,14 @@
   },
   "webErrorPowFailed": {
     "message": "Échec de la vérification web, réessayez"
+  },
+  "darkModeToggle": {
+    "message": "Basculer le mode sombre"
+  },
+  "refreshModelsTitle": {
+    "message": "Actualiser la liste des modèles"
+  },
+  "contextTruncated": {
+    "message": "… (contenu de la page tronqué)"
   }
 }

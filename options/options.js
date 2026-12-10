@@ -11,6 +11,8 @@ function localizePage() {
     if (text) el.textContent = text;
   });
   document.title = t("optionTitle");
+  const refreshModelsBtn = document.getElementById("refreshModelsBtn");
+  if (refreshModelsBtn) refreshModelsBtn.title = t("refreshModelsTitle") || "Refresh model list";
   document.getElementById("apiKey").placeholder = t("apiKeyPlaceholder") || "sk-...";
   const sysPrompt = document.getElementById("custom-system-prompt");
   if (sysPrompt)

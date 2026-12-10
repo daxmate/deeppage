@@ -505,5 +505,14 @@
   },
   "webErrorPowFailed": {
     "message": "Web verification failed, please retry"
+  },
+  "darkModeToggle": {
+    "message": "Toggle dark mode"
+  },
+  "refreshModelsTitle": {
+    "message": "Refresh model list"
+  },
+  "contextTruncated": {
+    "message": "… (page content truncated)"
   }
 }

@@ -505,5 +505,14 @@
   },
   "webErrorPowFailed": {
     "message": "ウェブ版の検証に失敗しました。再試行してください"
+  },
+  "darkModeToggle": {
+    "message": "ダークモードの切り替え"
+  },
+  "refreshModelsTitle": {
+    "message": "モデル一覧を更新"
+  },
+  "contextTruncated": {
+    "message": "…（ページ内容が長いため省略）"
   }
 }

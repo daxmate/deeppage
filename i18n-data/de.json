@@ -505,5 +505,14 @@
   },
   "webErrorPowFailed": {
     "message": "Web-Verifizierung fehlgeschlagen, bitte erneut versuchen"
+  },
+  "darkModeToggle": {
+    "message": "Dunkelmodus umschalten"
+  },
+  "refreshModelsTitle": {
+    "message": "Modellliste aktualisieren"
+  },
+  "contextTruncated": {
+    "message": "… (Seiteninhalt gekürzt)"
   }
 }

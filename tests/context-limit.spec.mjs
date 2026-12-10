@@ -35,5 +35,7 @@ test("页面内容截断长度配置生效", async ({ page, setupMockApi, mock, 
   console.log("system prompt 长度:", sysMsg.content.length);
   // 页面正文被截断到 ~200 + 后缀
   expect(sysMsg.content.length).toBeLessThan(1000);
-  expect(sysMsg.content).toContain("已截取");
+  // 截断后缀随界面语言变化（Playwright 默认 en-US → "… (page content truncated)"），
+  // 这里只断言「出现了截断标记」，不绑定具体语言
+  expect(sysMsg.content).toMatch(/已截取|truncated/);
 });
