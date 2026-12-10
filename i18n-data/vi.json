@@ -529,5 +529,38 @@
   },
   "contextTruncated": {
     "message": "… (nội dung trang đã được rút gọn)"
+  },
+  "pdfViewerTitle": {
+    "message": "Trình đọc PDF"
+  },
+  "pdfOpenNative": {
+    "message": "Mở trong Chrome"
+  },
+  "pdfLoading": {
+    "message": "Đang tải PDF…"
+  },
+  "pdfLoadFailed": {
+    "message": "Không thể tải PDF"
+  },
+  "pdfPageOf": {
+    "message": "Trang $1 / $2"
+  },
+  "pdfZoomIn": {
+    "message": "Phóng to"
+  },
+  "pdfZoomOut": {
+    "message": "Thu nhỏ"
+  },
+  "pdfFitWidth": {
+    "message": "Vừa chiều rộng"
+  },
+  "pdfAutoOpenLabel": {
+    "message": "Mở PDF trong DeepPage"
+  },
+  "pdfAutoOpenDesc": {
+    "message": "Mở PDF trong trình đọc tích hợp của DeepPage và trò chuyện khi đọc. Tắt để dùng trình xem của Chrome."
+  },
+  "pdfNeedPermission": {
+    "message": "Cần quyền truy cập PDF này"
   }
 }

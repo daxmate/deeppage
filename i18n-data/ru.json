@@ -529,5 +529,38 @@
   },
   "contextTruncated": {
     "message": "… (содержимое страницы обрезано)"
+  },
+  "pdfViewerTitle": {
+    "message": "Просмотр PDF"
+  },
+  "pdfOpenNative": {
+    "message": "Открыть в Chrome"
+  },
+  "pdfLoading": {
+    "message": "Загрузка PDF…"
+  },
+  "pdfLoadFailed": {
+    "message": "Не удалось загрузить PDF"
+  },
+  "pdfPageOf": {
+    "message": "Страница $1 / $2"
+  },
+  "pdfZoomIn": {
+    "message": "Увеличить"
+  },
+  "pdfZoomOut": {
+    "message": "Уменьшить"
+  },
+  "pdfFitWidth": {
+    "message": "По ширине"
+  },
+  "pdfAutoOpenLabel": {
+    "message": "Открывать PDF в DeepPage"
+  },
+  "pdfAutoOpenDesc": {
+    "message": "Открывать PDF во встроенной читалке DeepPage и общаться во время чтения. Отключите, чтобы использовать просмотрщик Chrome."
+  },
+  "pdfNeedPermission": {
+    "message": "Требуется разрешение на доступ к этому PDF"
   }
 }

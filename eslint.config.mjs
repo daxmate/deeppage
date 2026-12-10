@@ -31,6 +31,8 @@ const contentScriptGlobals = {
   markdownToPlainText: 'readonly',
   extractPageContent: 'readonly',
   setMaxContextLen: 'readonly',
+  getMaxContextLen: 'readonly',
+  truncateContextText: 'readonly',
   scrollChat: 'readonly',
   // ---- js/site-filter.js（站点黑名单） ----
   LOCAL_ADDRESS_RULES: 'readonly',
@@ -154,6 +156,7 @@ export default [
       'background/deepseek-web.js',
       'options/options.js',
       'js/providers.js',
+      'pdf/viewer.js',
     ],
     languageOptions: {
       ecmaVersion: 2022,
@@ -174,6 +177,8 @@ export default [
         setTimeout: 'readonly',
         clearTimeout: 'readonly',
         confirm: 'readonly',
+        IntersectionObserver: 'readonly',
+        requestAnimationFrame: 'readonly',
         chrome: 'readonly',
         // 被 i18n.js/utils.js（全局脚本）提供，module 文件通过全局引用
         ...contentScriptGlobals,
@@ -254,6 +259,7 @@ export default [
         process: 'readonly',
         console: 'readonly',
         setTimeout: 'readonly',
+        __dirname: 'readonly',
       },
     },
     rules: {

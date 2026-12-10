@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeepPage PDF</title>
+<link rel="stylesheet" href="../content/content.css">
+<link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+
+<!-- 顶部轻量工具栏 -->
+<header id="dpv-toolbar">
+  <div id="dpv-title" class="dpv-title">PDF</div>
+  <div class="dpv-tools">
+    <span id="dpv-page-label" class="dpv-page-label"></span>
+    <button id="dpv-zoom-out" type="button" title="Zoom out">−</button>
+    <span id="dpv-zoom-label" class="dpv-zoom-label">100%</span>
+    <button id="dpv-zoom-in" type="button" title="Zoom in">+</button>
+    <button id="dpv-fit" type="button" title="Fit width">⤢</button>
+    <a id="dpv-native" class="dpv-native" href="#" target="_self">Open in Chrome</a>
+  </div>
+</header>
+
+<div id="dpv-status" class="dpv-status" hidden></div>
+<main id="dpv-pages"></main>
+
+<!--
+  复用浏览器扩展页的同一套面板：普通 <script> 按 manifest content_scripts 的顺序加载，
+  最后用 module 引导（PDF 渲染 + 上下文 provider）。
+-->
+<script src="../lib/marked.umd.min.js"></script>
+<script src="../js/i18n.js"></script>
+<script src="../js/utils.js"></script>
+<script src="../js/site-filter.js"></script>
+<script src="../lib/sweetalert2.all.min.js"></script>
+<script src="../js/toast.js"></script>
+<script src="../js/icons.js"></script>
+<script src="../js/quick-actions.js"></script>
+<script src="../lib/html2pdf.bundle.min.js"></script>
+<script src="../lib/docx.bundle.min.js"></script>
+<script src="../content/chat/state.js"></script>
+<script src="../content/chat/history.js"></script>
+<script src="../content/chat/render.js"></script>
+<script src="../content/chat/send.js"></script>
+<script src="../content/chat/export.js"></script>
+<script src="../js/provider-icons.js"></script>
+<script src="../content/sidebar.js"></script>
+<script type="module" src="viewer.js"></script>
+</body>
+</html>

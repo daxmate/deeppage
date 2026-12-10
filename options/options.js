@@ -447,6 +447,7 @@ function loadSavedData() {
       "reasoningLevel",
       "customSystemPrompt",
       "blockedSites",
+      "pdfViewerEnabled",
     ],
     (result) => {
       // Init provider select
@@ -537,6 +538,10 @@ function loadSavedData() {
       if (blockedSitesInput && result.blockedSites) {
         blockedSitesInput.value = result.blockedSites.join("\n");
       }
+
+      // PDF 接管开关（默认开启）
+      const pdfToggle = document.getElementById("pdf-viewer-toggle");
+      if (pdfToggle) pdfToggle.checked = result.pdfViewerEnabled !== false;
     }
   );
 }
@@ -586,6 +591,14 @@ blockLocalBtn.addEventListener("click", () => {
   blockedSitesInput.value = existing.join("\n");
   saveBlockedSites();
 });
+
+// ---- PDF 接管开关（background 监听 storage 变更后实时同步 DNR 规则）----
+const pdfViewerToggle = document.getElementById("pdf-viewer-toggle");
+if (pdfViewerToggle) {
+  pdfViewerToggle.addEventListener("change", () => {
+    chrome.storage.sync.set({ pdfViewerEnabled: pdfViewerToggle.checked });
+  });
+}
 
 // ---- Provider 切换 ----
 document.getElementById("apiProvider").addEventListener("change", (e) => {

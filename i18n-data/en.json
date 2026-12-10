@@ -529,5 +529,38 @@
   },
   "contextTruncated": {
     "message": "… (page content truncated)"
+  },
+  "pdfViewerTitle": {
+    "message": "PDF Reader"
+  },
+  "pdfOpenNative": {
+    "message": "Open in Chrome"
+  },
+  "pdfLoading": {
+    "message": "Loading PDF…"
+  },
+  "pdfLoadFailed": {
+    "message": "Failed to load PDF"
+  },
+  "pdfPageOf": {
+    "message": "Page $1 / $2"
+  },
+  "pdfZoomIn": {
+    "message": "Zoom in"
+  },
+  "pdfZoomOut": {
+    "message": "Zoom out"
+  },
+  "pdfFitWidth": {
+    "message": "Fit width"
+  },
+  "pdfAutoOpenLabel": {
+    "message": "Open PDFs in DeepPage"
+  },
+  "pdfAutoOpenDesc": {
+    "message": "Open PDFs in DeepPage's built-in reader and chat while you read. Turn off to use Chrome's viewer."
+  },
+  "pdfNeedPermission": {
+    "message": "Permission to access this PDF is required"
   }
 }

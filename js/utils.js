@@ -55,7 +55,27 @@ function setMaxContextLen(n) {
   _dpMaxContextLen = typeof n === "number" && n > 0 ? n : 15000;
 }
 
+function getMaxContextLen() {
+  return _dpMaxContextLen;
+}
+
+// 按 setMaxContextLen 的配置截断正文；extractPageContent 与外部 provider 共用，
+// 保证 PDF 阅读页等自定义上下文也遵守同一文案与长度。
+function truncateContextText(text) {
+  const value = typeof text === "string" ? text : "";
+  if (value.length > _dpMaxContextLen) {
+    return value.slice(0, _dpMaxContextLen) + "\n\n" + (t("contextTruncated") || "...（已截取）");
+  }
+  return value;
+}
+
 function extractPageContent() {
+  // 自定义页面上下文钩子（PDF 阅读页等）：返回 {title, url, text} 时优先使用
+  if (typeof window.__dpPageContextProvider === "function") {
+    const provided = window.__dpPageContextProvider();
+    if (provided && typeof provided.text === "string") return provided;
+  }
+
   const article =
     document.querySelector("article") ||
     document.querySelector("main") ||
@@ -76,9 +96,7 @@ function extractPageContent() {
     .replace(/\s+/g, " ")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
-  if (text.length > _dpMaxContextLen) {
-    text = text.slice(0, _dpMaxContextLen) + "\n\n" + (t("contextTruncated") || "...（已截取）");
-  }
+  text = truncateContextText(text);
   return { title: document.title, url: location.href, text };
 }
 

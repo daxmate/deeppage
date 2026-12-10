@@ -529,5 +529,38 @@
   },
   "contextTruncated": {
     "message": "…(페이지 내용이 길어 생략됨)"
+  },
+  "pdfViewerTitle": {
+    "message": "PDF 리더"
+  },
+  "pdfOpenNative": {
+    "message": "Chrome에서 열기"
+  },
+  "pdfLoading": {
+    "message": "PDF 불러오는 중…"
+  },
+  "pdfLoadFailed": {
+    "message": "PDF를 불러오지 못했습니다"
+  },
+  "pdfPageOf": {
+    "message": "$1 / $2 페이지"
+  },
+  "pdfZoomIn": {
+    "message": "확대"
+  },
+  "pdfZoomOut": {
+    "message": "축소"
+  },
+  "pdfFitWidth": {
+    "message": "너비에 맞추기"
+  },
+  "pdfAutoOpenLabel": {
+    "message": "DeepPage에서 PDF 열기"
+  },
+  "pdfAutoOpenDesc": {
+    "message": "DeepPage 내장 리더로 PDF를 열고 읽으면서 질문할 수 있습니다. 끄면 Chrome 뷰어를 사용합니다."
+  },
+  "pdfNeedPermission": {
+    "message": "이 PDF에 접근할 권한이 필요합니다"
   }
 }

@@ -529,5 +529,38 @@
   },
   "contextTruncated": {
     "message": "…（ページ内容が長いため省略）"
+  },
+  "pdfViewerTitle": {
+    "message": "PDF リーダー"
+  },
+  "pdfOpenNative": {
+    "message": "Chrome で開く"
+  },
+  "pdfLoading": {
+    "message": "PDF を読み込み中…"
+  },
+  "pdfLoadFailed": {
+    "message": "PDF の読み込みに失敗しました"
+  },
+  "pdfPageOf": {
+    "message": "$1 / $2 ページ"
+  },
+  "pdfZoomIn": {
+    "message": "拡大"
+  },
+  "pdfZoomOut": {
+    "message": "縮小"
+  },
+  "pdfFitWidth": {
+    "message": "幅に合わせる"
+  },
+  "pdfAutoOpenLabel": {
+    "message": "DeepPage で PDF を開く"
+  },
+  "pdfAutoOpenDesc": {
+    "message": "DeepPage の内蔵リーダーで PDF を開き、読みながら質問できます。オフにすると Chrome のビューアを使用します。"
+  },
+  "pdfNeedPermission": {
+    "message": "この PDF へのアクセス権限が必要です"
   }
 }

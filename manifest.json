@@ -70,6 +70,7 @@
     "description": "__MSG_extDesc__",
     "name": "__MSG_extName__",
     "host_permissions": [
+        "<all_urls>",
         "https://api.deepseek.com/*",
         "https://chat.deepseek.com/*",
         "https://api.moonshot.cn/*",
@@ -88,7 +89,10 @@
         {
             "resources": [
                 "content/spa-patch.js",
-                "i18n-data/*"
+                "i18n-data/*",
+                "pdf/viewer.html",
+                "lib/pdf.min.mjs",
+                "lib/pdf.worker.min.mjs"
             ],
             "matches": [
                 "<all_urls>"
@@ -108,7 +112,8 @@
     "permissions": [
         "storage",
         "tabs",
-        "windows"
+        "windows",
+        "declarativeNetRequest"
     ],
     "version": "1.21.0"
 }

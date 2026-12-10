@@ -1,6 +1,8 @@
 // DeepPage Mock API Server — OpenAI 兼容，模拟 DeepSeek 流式/非流式响应
 // 独立进程运行（playwright webServer），通过 __mock 控制端点与测试交互
 const http = require("http");
+const fs = require("fs");
+const path = require("path");
 const PORT = process.env.MOCK_PORT || 18950;
 
 const state = {
@@ -56,6 +58,19 @@ const server = http.createServer((req, res) => {
       );
       return;
     }
+    // PDF fixture（PDF 接管测试：带文字层的最小 PDF，含 DeeppagePdfMarker）
+    if (req.method === "GET" && req.url.split("?")[0] === "/paper.pdf") {
+      const file = path.join(__dirname, "fixtures", "sample.pdf");
+      const data = fs.readFileSync(file);
+      res.writeHead(200, {
+        "Content-Type": "application/pdf",
+        "Content-Length": data.length,
+        "Cache-Control": "no-store",
+      });
+      res.end(data);
+      return;
+    }
+
     // SVG 页面（content script 应跳过注入）
     if (req.method === "GET" && req.url === "/test.svg") {
       res.writeHead(200, { "Content-Type": "image/svg+xml" });

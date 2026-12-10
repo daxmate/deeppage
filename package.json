@@ -9,14 +9,15 @@
     "check:i18n": "node scripts/check-i18n.mjs",
     "pretest": "npm run check:i18n",
     "bump:version": "node scripts/bump-version.mjs",
-    "lint": "eslint js/ content/ background/ options/ tests/ scripts/",
-    "lint:fix": "eslint js/ content/ background/ options/ tests/ scripts/ --fix",
-    "format": "prettier --write \"js/*.js\" \"content/*.js\" \"content/chat/*.js\" \"background/*.js\" \"options/*.js\" \"tests/*.mjs\" \"tests/*.js\" \"scripts/*.mjs\" \"playwright.config.js\"",
-    "format:check": "prettier --check \"js/*.js\" \"content/*.js\" \"content/chat/*.js\" \"background/*.js\" \"options/*.js\" \"tests/*.mjs\" \"tests/*.js\" \"scripts/*.mjs\" \"playwright.config.js\""
+    "lint": "eslint js/ content/ background/ options/ pdf/ tests/ scripts/",
+    "lint:fix": "eslint js/ content/ background/ options/ pdf/ tests/ scripts/ --fix",
+    "format": "prettier --write \"js/*.js\" \"content/*.js\" \"content/chat/*.js\" \"pdf/*.js\" \"background/*.js\" \"options/*.js\" \"tests/*.mjs\" \"tests/*.js\" \"scripts/*.mjs\" \"playwright.config.js\"",
+    "format:check": "prettier --check \"js/*.js\" \"content/*.js\" \"content/chat/*.js\" \"pdf/*.js\" \"background/*.js\" \"options/*.js\" \"tests/*.mjs\" \"tests/*.js\" \"scripts/*.mjs\" \"playwright.config.js\""
   },
   "devDependencies": {
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.1.8",
+    "pdfjs-dist": "^6.5.438",
     "playwright": "^1.62.1",
     "prettier": "^3.9.6"
   }

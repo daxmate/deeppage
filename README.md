@@ -139,7 +139,9 @@ npm test        # 自动运行 i18n 校验 + 40 个 E2E 用例
 ├── lib/                    # 第三方依赖
 │   ├── marked.umd.min.js   # Markdown 渲染引擎（marked v15）
 │   ├── html2pdf.bundle.min.js  # PDF 导出
-│   └── docx.bundle.min.js   # Word 导出（docx.js，标准 .docx）
+│   ├── docx.bundle.min.js   # Word 导出（docx.js，标准 .docx）
+│   ├── pdf.min.mjs          # PDF 渲染（PDF.js，Apache-2.0）
+│   └── pdf.worker.min.mjs   # PDF.js Worker（同上）
 ├── i18n-data/              # 翻译数据（标准 messages.json 格式，10 种语言）
 │   └── <语言>.json
 ├── _locales/               # Chrome 标准 i18n 目录（default_locale，供 manifest 国际化）
@@ -184,3 +186,5 @@ npm test        # 自动运行 i18n 校验 + 40 个 E2E 用例
 ## License
 
 MIT
+
+第三方依赖遵循各自许可：marked（MIT）、html2pdf.js（MIT）、docx（MIT）、SweetAlert2（MIT）、**PDF.js（Apache-2.0，见 `lib/pdfjs.LICENSE.txt`）**。

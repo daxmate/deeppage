@@ -119,7 +119,9 @@ npm test        # runs i18n validation + 39 E2E cases
 ├── lib/                    # Third-party deps
 │   ├── marked.umd.min.js   # Markdown renderer (marked v15)
 │   ├── html2pdf.bundle.min.js  # PDF export
-│   └── docx.bundle.min.js   # Word export (docx.js, standard .docx)
+│   ├── docx.bundle.min.js   # Word export (docx.js, standard .docx)
+│   ├── pdf.min.mjs          # PDF rendering (PDF.js, Apache-2.0)
+│   └── pdf.worker.min.mjs   # PDF.js worker (same)
 ├── i18n-data/              # Translation data (standard messages.json format, 10 languages)
 │   └── <lang>.json
 ├── _locales/               # Standard Chrome i18n dir (default_locale, used for manifest localization)
@@ -164,3 +166,5 @@ Maintained by [daxmate](https://github.com/daxmate). If you find it useful, cons
 ## License
 
 MIT
+
+Third-party dependencies keep their own licenses: marked (MIT), html2pdf.js (MIT), docx (MIT), SweetAlert2 (MIT), **PDF.js (Apache-2.0, see `lib/pdfjs.LICENSE.txt`)**.

@@ -529,5 +529,38 @@
   },
   "contextTruncated": {
     "message": "… (Seiteninhalt gekürzt)"
+  },
+  "pdfViewerTitle": {
+    "message": "PDF-Reader"
+  },
+  "pdfOpenNative": {
+    "message": "In Chrome öffnen"
+  },
+  "pdfLoading": {
+    "message": "PDF wird geladen…"
+  },
+  "pdfLoadFailed": {
+    "message": "PDF konnte nicht geladen werden"
+  },
+  "pdfPageOf": {
+    "message": "Seite $1 / $2"
+  },
+  "pdfZoomIn": {
+    "message": "Vergrößern"
+  },
+  "pdfZoomOut": {
+    "message": "Verkleinern"
+  },
+  "pdfFitWidth": {
+    "message": "An Breite anpassen"
+  },
+  "pdfAutoOpenLabel": {
+    "message": "PDFs in DeepPage öffnen"
+  },
+  "pdfAutoOpenDesc": {
+    "message": "Öffnet PDFs im integrierten DeepPage-Reader mit Chat. Deaktivieren, um den Chrome-Viewer zu verwenden."
+  },
+  "pdfNeedPermission": {
+    "message": "Zugriff auf dieses PDF ist erforderlich"
   }
 }

@@ -11,6 +11,85 @@ const API_PATHS = {
   anthropic: "/messages",
 };
 
+// ===== PDF 接管：动态 DNR 规则 =====
+// 静态 ruleset 无法在运行时拼出扩展 ID，因此用动态规则：
+//   R1（priority 1）顶层 .pdf 导航 → 重定向到内置阅读页 pdf/viewer.html?file=<原始 URL>
+//   R2（priority 2）URL 带 dpnative=1 时 allow —— 「用 Chrome 原生打开」的后门
+const PDF_VIEWER_RULE_ID = 1;
+const PDF_NATIVE_RULE_ID = 2;
+const PDF_VIEWER_PAGE = "pdf/viewer.html";
+
+function buildPdfViewerRules() {
+  const viewerUrl = chrome.runtime.getURL(PDF_VIEWER_PAGE);
+  return [
+    {
+      id: PDF_NATIVE_RULE_ID,
+      priority: 2,
+      action: { type: "allow" },
+      condition: {
+        urlFilter: "dpnative=1",
+        resourceTypes: ["main_frame"],
+      },
+    },
+    {
+      id: PDF_VIEWER_RULE_ID,
+      priority: 1,
+      action: {
+        type: "redirect",
+        redirect: { regexSubstitution: viewerUrl + "?file=\\0" },
+      },
+      condition: {
+        regexFilter: "^https?://[^?#]+\\.pdf$",
+        isUrlFilterCaseSensitive: false,
+        resourceTypes: ["main_frame"],
+      },
+    },
+  ];
+}
+
+// 规则签名（字段顺序固定），用于跳过无意义的重复写入
+function pdfRuleSignature(rules) {
+  return JSON.stringify(
+    [...rules]
+      .sort((a, b) => a.id - b.id)
+      .map((r) => ({
+        id: r.id,
+        priority: r.priority || 1,
+        type: r.action.type,
+        redirect: r.action.redirect || null,
+        urlFilter: r.condition.urlFilter || "",
+        regexFilter: r.condition.regexFilter || "",
+        caseSensitive: r.condition.isUrlFilterCaseSensitive !== false,
+        resourceTypes: r.condition.resourceTypes || [],
+      }))
+  );
+}
+
+// 按 pdfViewerEnabled 启用/禁用接管规则；幂等，可反复调用
+async function syncPdfViewerRules() {
+  try {
+    const { pdfViewerEnabled } = await chrome.storage.sync.get("pdfViewerEnabled");
+    const desired = pdfViewerEnabled === false ? [] : buildPdfViewerRules();
+    const existing = await chrome.declarativeNetRequest.getDynamicRules();
+    const own = existing.filter((r) => r.id === PDF_VIEWER_RULE_ID || r.id === PDF_NATIVE_RULE_ID);
+    if (pdfRuleSignature(own) === pdfRuleSignature(desired)) return;
+    await chrome.declarativeNetRequest.updateDynamicRules({
+      removeRuleIds: [PDF_VIEWER_RULE_ID, PDF_NATIVE_RULE_ID],
+      addRules: desired,
+    });
+  } catch (e) {
+    console.warn("[DeepPage] 同步 PDF 接管规则失败:", e);
+  }
+}
+
+// 冷启动 / 安装 / 浏览器启动 / 选项变更 —— 都保证规则与偏好一致
+syncPdfViewerRules();
+chrome.runtime.onInstalled.addListener(() => syncPdfViewerRules());
+chrome.runtime.onStartup.addListener(() => syncPdfViewerRules());
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "sync" && changes.pdfViewerEnabled) syncPdfViewerRules();
+});
+
 async function getSettings() {
   const result = await chrome.storage.sync.get([
     "apiProvider",

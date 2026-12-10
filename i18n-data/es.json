@@ -529,5 +529,38 @@
   },
   "contextTruncated": {
     "message": "… (contenido de la página truncado)"
+  },
+  "pdfViewerTitle": {
+    "message": "Lector de PDF"
+  },
+  "pdfOpenNative": {
+    "message": "Abrir en Chrome"
+  },
+  "pdfLoading": {
+    "message": "Cargando PDF…"
+  },
+  "pdfLoadFailed": {
+    "message": "No se pudo cargar el PDF"
+  },
+  "pdfPageOf": {
+    "message": "Página $1 / $2"
+  },
+  "pdfZoomIn": {
+    "message": "Acercar"
+  },
+  "pdfZoomOut": {
+    "message": "Alejar"
+  },
+  "pdfFitWidth": {
+    "message": "Ajustar al ancho"
+  },
+  "pdfAutoOpenLabel": {
+    "message": "Abrir PDF en DeepPage"
+  },
+  "pdfAutoOpenDesc": {
+    "message": "Abre los PDF en el lector integrado de DeepPage y chatea mientras lees. Desactívalo para usar el visor de Chrome."
+  },
+  "pdfNeedPermission": {
+    "message": "Se necesita permiso para acceder a este PDF"
   }
 }

@@ -529,5 +529,38 @@
   },
   "contextTruncated": {
     "message": "…（页面内容过长已截取）"
+  },
+  "pdfViewerTitle": {
+    "message": "PDF 阅读"
+  },
+  "pdfOpenNative": {
+    "message": "用 Chrome 原生打开"
+  },
+  "pdfLoading": {
+    "message": "正在加载 PDF…"
+  },
+  "pdfLoadFailed": {
+    "message": "PDF 加载失败"
+  },
+  "pdfPageOf": {
+    "message": "第 $1 / $2 页"
+  },
+  "pdfZoomIn": {
+    "message": "放大"
+  },
+  "pdfZoomOut": {
+    "message": "缩小"
+  },
+  "pdfFitWidth": {
+    "message": "适配宽度"
+  },
+  "pdfAutoOpenLabel": {
+    "message": "用 DeepPage 打开 PDF"
+  },
+  "pdfAutoOpenDesc": {
+    "message": "在 DeepPage 内置阅读页中打开 PDF，边读边问；关闭后使用 Chrome 原生阅读器。"
+  },
+  "pdfNeedPermission": {
+    "message": "需要访问该 PDF 的权限"
   }
 }

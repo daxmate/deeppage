@@ -1,0 +1,176 @@
+/* ==============================================
+   DeepPage — 内置 PDF 阅读页
+   面板样式来自 content/content.css；这里只管 PDF 外壳与文字层
+   ============================================== */
+
+:root {
+  /* pdf.js 文字层依赖的取整单位 */
+  --scale-round-x: 1px;
+  --scale-round-y: 1px;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #f5f5f7;
+  color: #1f2937;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+}
+
+/* ---- 工具栏 ---- */
+#dpv-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 48px;
+  padding: 0 16px;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.dpv-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dpv-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+
+.dpv-tools button,
+.dpv-tools a.dpv-native {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #374151;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.dpv-tools button:hover,
+.dpv-tools a.dpv-native:hover {
+  background: #eef2ff;
+  color: #4a6cf7;
+}
+
+.dpv-page-label {
+  min-width: 84px;
+  text-align: center;
+  color: #6b7280;
+  font-variant-numeric: tabular-nums;
+}
+
+.dpv-zoom-label {
+  min-width: 44px;
+  text-align: center;
+  color: #6b7280;
+  font-variant-numeric: tabular-nums;
+}
+
+.dpv-native {
+  margin-left: 8px;
+  border: 1px solid #e5e7eb !important;
+  background: #fff !important;
+}
+
+/* ---- 页面区 ---- */
+#dpv-pages {
+  padding: 24px 16px 96px;
+}
+
+.dpv-page {
+  position: relative;
+  margin: 0 auto 20px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+}
+
+.dpv-canvas {
+  display: block;
+}
+
+.dpv-status {
+  margin: 32px auto 0;
+  text-align: center;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.dpv-status.--error {
+  color: #dc2626;
+}
+
+/* ---- pdf.js 文字层（最小实现，保证文字可选中）---- */
+.textLayer {
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  line-height: 1;
+  text-align: initial;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  z-index: 0;
+}
+
+.textLayer :is(span, br) {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.textLayer > :not(.markedContent),
+.textLayer .markedContent span:not(.markedContent) {
+  --font-height: 0;
+  --scale-x: 1;
+  --rotate: 0deg;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+
+.textLayer ::selection {
+  background: rgba(74, 108, 247, 0.35);
+}
+
+.textLayer .markedContent {
+  display: contents;
+}
