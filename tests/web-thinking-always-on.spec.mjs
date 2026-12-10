@@ -14,8 +14,15 @@ const PAGE_HTML =
   "</body></html>";
 
 const SSE_THINK = 'data: {"v":[{"type":"THINKING","content":"先想一想。"}]}\n\n';
+// 真实流里「思考 → 正文」由 fragments 快照切换片段类型，随后正文增量仍是裸 v。
+const SSE_ANSWER_SWITCH =
+  'data: {"p":"response/fragments","v":[{"id":2,"type":"THINKING","content":"先想一想。"},{"id":3,"type":"ANSWER","content":"这是"}]}\n\n';
 const SSE_BODY =
-  SSE_THINK + 'data: {"v":"这是"}\n\n' + 'data: {"v":"网页版回复。"}\n\n' + "data: [DONE]\n\n";
+  SSE_THINK +
+  SSE_ANSWER_SWITCH +
+  'data: {"v":"这是"}\n\n' +
+  'data: {"v":"网页版回复。"}\n\n' +
+  "data: [DONE]\n\n";
 
 async function installWebRoutes(context, state) {
   await context.route("https://chat.deepseek.com/**", async (route) => {

@@ -289,7 +289,7 @@
   // ==============================================
   // SSE —— 移植自 ds-web-proxy/src/deepseek.mjs
   // ==============================================
-  // 网页版真实片段类型是短名 THINK（思考）/ ANSWER、TEXT（正文）；
+  // 网页版真实片段类型是短名 THINK（思考）/ RESPONSE（正文，旧版为 ANSWER）；
   // 长名 THINKING / REASONING 也出现过。用大小写无关的前缀匹配，
   // 未知类型按正文处理（与旧行为一致）。
   let lastFragmentKind = "text";
@@ -335,23 +335,16 @@
       sink(data.content, "thinking");
       return;
     }
-    // 真实流里正文/思考的续写常以「无 type」事件到达：
-    // { p: "response/fragments/-1/content", v: "..." } —— 继承最近一次
-    // fragments 数组的类别，避免思考续写被当正文。
+    // 真实流里正文/思考的续写常以「无 type」字符串事件到达：裸 { v: "..." }，
+    // 或 { p: "response/fragments/-1/content", v: "..." }。这类增量一律继承
+    // 最近一次片段数组给出的类别，避免思考续写被灌进正文。
+    // 带其它 path 的字符串（如 response/status → FINISHED）不是内容，不能发。
     if (
       typeof data.v === "string" &&
       !data.type &&
-      path.includes("fragments") &&
-      path.includes("content")
-    ) {
-      sink(data.v, lastFragmentKind === "thinking" ? "thinking" : undefined);
-      return;
-    }
-    if (
-      typeof data.v === "string" &&
       (!path || path.includes("content") || path.includes("choices"))
     ) {
-      sink(data.v);
+      sink(data.v, lastFragmentKind === "thinking" ? "thinking" : undefined);
       return;
     }
     if (data.type === "text" && typeof data.content === "string") {
@@ -501,26 +494,16 @@
 
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
-    // [TEMP DEBUG] 抓取原始 SSE，验证后回滚
-    let __raw = "";
     try {
       while (true) {
         const next = await reader.read();
         if (next.done) break;
-        const __chunk = decoder.decode(next.value, { stream: true });
-        if (__raw.length < 400000) __raw += __chunk;
-        parser.push(__chunk);
+        parser.push(decoder.decode(next.value, { stream: true }));
       }
       parser.push(decoder.decode());
       const { sawDone } = parser.end();
       // [DONE] 之后同一通道再来内容即视为新一轮，重置快照记忆
       if (sawDone) filtered.reset();
-      // [TEMP DEBUG] 把原始流交给 SW 落盘
-      try {
-        send({ op: "raw-dump", id, text: __raw });
-      } catch {
-        // ignore
-      }
     } finally {
       try {
         reader.releaseLock();

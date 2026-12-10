@@ -11,8 +11,10 @@ const PAGE_HTML =
   '<script>localStorage.setItem("userToken", JSON.stringify({ value: "test-token" }));</script>' +
   "</body></html>";
 
+// 真实流里「思考 → 正文」由 fragments 快照切换片段类型，随后正文增量仍是裸 v。
 const SSE_BODY =
   'data: {"v":[{"type":"THINKING","content":"先想一想。"}]}\n\n' +
+  'data: {"p":"response/fragments","v":[{"id":2,"type":"THINKING","content":"先想一想。"},{"id":3,"type":"ANSWER","content":"这是"}]}\n\n' +
   'data: {"v":"这是"}\n\n' +
   'data: {"v":"网页版回复。"}\n\n' +
   "data: [DONE]\n\n";
