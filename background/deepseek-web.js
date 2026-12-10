@@ -31,7 +31,8 @@ function log(...args) {
 
 async function findExistingTab() {
   const tabs = await chrome.tabs.query({ url: "https://chat.deepseek.com/*" });
-  const tab = tabs.find((t) => t && t.id !== undefined && t.id !== null && !t.discarded);
+  // 已丢弃（discarded）的标签页也复用：连接会失败，随后 reload 唤醒它
+  const tab = tabs.find((t) => t && t.id !== undefined && t.id !== null);
   return tab || null;
 }
 
@@ -48,6 +49,56 @@ async function waitForTabReady(tabId) {
     await sleep(200);
   }
   throw new WebProviderError("NO_TAB", "tab load timeout");
+}
+
+// 等待 reload 真正完成：先看到 loading（新文档），再等到 complete。
+// trigger 在监听器就绪后调用（chrome.tabs.reload），避免错过 loading 事件。
+function waitForTabReload(tabId, trigger) {
+  return new Promise((resolve, reject) => {
+    let sawLoading = false;
+    let done = false;
+    const timer = setTimeout(() => finish(new Error("reload timeout")), TAB_READY_TIMEOUT_MS);
+    const listener = (id, info) => {
+      if (id !== tabId) return;
+      if (info.status === "loading") sawLoading = true;
+      if (info.status === "complete" && sawLoading) finish(null);
+    };
+    const finish = (err) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      chrome.tabs.onUpdated.removeListener(listener);
+      if (err) reject(new WebProviderError("NO_TAB", err.message));
+      else resolve();
+    };
+    chrome.tabs.onUpdated.addListener(listener);
+    Promise.resolve()
+      .then(trigger)
+      .catch((err) => finish(err));
+    // 兜底轮询：万一错过 loading 事件
+    (async () => {
+      while (!done) {
+        await sleep(250);
+        try {
+          const tab = await chrome.tabs.get(tabId);
+          if (tab.status === "loading") sawLoading = true;
+          if (tab.status === "complete" && sawLoading) return finish(null);
+        } catch (err) {
+          return finish(err);
+        }
+      }
+    })();
+  });
+}
+
+async function reloadTabAndWait(tabId) {
+  await waitForTabReload(tabId, () => chrome.tabs.reload(tabId));
+  const tab = await chrome.tabs.get(tabId);
+  if (!tab.url || !tab.url.startsWith("https://chat.deepseek.com")) {
+    throw new WebProviderError("NO_TAB", "tab left chat.deepseek.com after reload");
+  }
+  cachedTabId = tabId;
+  log("tab reloaded for bridge", tabId);
 }
 
 // 复用已打开的 chat.deepseek.com 标签页；没有就建一个隐藏标签页
@@ -96,6 +147,7 @@ function requestFromPage(tabId, message, { onDelta, onThinking, signal } = {}) {
 
     let settled = false;
     let idleTimer = null;
+    let receivedAny = false;
 
     const cleanup = () => {
       if (idleTimer) clearTimeout(idleTimer);
@@ -139,11 +191,18 @@ function requestFromPage(tabId, message, { onDelta, onThinking, signal } = {}) {
     port.onDisconnect.addListener(() => {
       // 页面刷新 / 标签页关闭 / bridge 未注入
       const lastError = chrome.runtime.lastError;
-      finish(new WebProviderError("NO_TAB", lastError && lastError.message));
+      const err = new WebProviderError(
+        "NO_TAB",
+        (lastError && lastError.message) || "bridge disconnected"
+      );
+      // 收到过任何消息 = 连接曾建立；否则视为 bridge 缺失，可 reload 重试
+      err.connectionLost = receivedAny;
+      finish(err);
     });
 
     port.onMessage.addListener((msg) => {
       if (!msg || msg.id !== message.id) return;
+      receivedAny = true;
       armIdle();
       switch (msg.op) {
         case "delta":
@@ -176,13 +235,26 @@ function requestFromPage(tabId, message, { onDelta, onThinking, signal } = {}) {
   });
 }
 
+// bridge 缺失（标签页在扩展安装/更新前就打开，或已被 Chrome 丢弃）：
+// reload 一次让 content script 重新注入，然后重试一次连接；只重试一次。
+async function requestWithBridgeRetry(tabId, message, handlers) {
+  try {
+    return await requestFromPage(tabId, message, handlers);
+  } catch (err) {
+    if (!err || err.code !== "NO_TAB" || err.connectionLost) throw err;
+    log("bridge missing, reloading tab once", tabId);
+    await reloadTabAndWait(tabId);
+    return requestFromPage(tabId, message, handlers);
+  }
+}
+
 // 侧边栏流式对话入口：返回 Promise，onDelta/onThinking 逐个回收文本
 export function streamWebChat({ prompt, thinking, onDelta, onThinking, signal }) {
   const run = async () => {
     const tabId = await ensureTab();
     const id = "w" + Date.now().toString(36) + "-" + ++seq;
     log("chat start", id, "promptLen", prompt.length);
-    await requestFromPage(
+    await requestWithBridgeRetry(
       tabId,
       { op: "chat", id, prompt, thinking: thinking !== false },
       { onDelta, onThinking, signal }
@@ -200,7 +272,7 @@ export async function probeWebLogin() {
   const run = async () => {
     const tabId = await ensureTab();
     const id = "p" + Date.now().toString(36) + "-" + ++seq;
-    const result = await requestFromPage(tabId, { op: "probe", id });
+    const result = await requestWithBridgeRetry(tabId, { op: "probe", id });
     return { ok: result.ok === true, code: result.code, message: result.message };
   };
   const task = chatChain.then(run, run);

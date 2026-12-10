@@ -23,6 +23,7 @@ async function installRoutes(context, state) {
     const pathname = new URL(request.url()).pathname;
 
     if (request.method() === "GET" && (pathname === "/" || pathname === "/index.html")) {
+      state.documentLoads = (state.documentLoads || 0) + 1;
       return route.fulfill({
         status: 200,
         contentType: "text/html; charset=utf-8",
@@ -168,5 +169,68 @@ test.describe("deepseek-web 网页版", () => {
     await expect(page.locator("#webLoginResult span")).toContainText(/chat\.deepseek\.com/, {
       timeout: 30000,
     });
+  });
+
+  test("已存在的标签页缺 bridge → 自动 reload 一次后对话成功", async ({ context, page, sw }) => {
+    const state = { loginRequired: false, loggedOut: false, documentLoads: 0 };
+    await installRoutes(context, state);
+    await useWebProvider(sw);
+
+    // 先造一个已存在的 chat.deepseek.com 标签页（模拟扩展安装/更新前就开着它）。
+    // 用 Playwright 的 page 打开，确保首次加载与后续 reload 都被 route 接住。
+    const chatPage = await context.newPage();
+    await chatPage.goto("https://chat.deepseek.com/", { waitUntil: "domcontentloaded" });
+    const preId = await sw.evaluate(
+      () =>
+        new Promise((resolve) =>
+          chrome.tabs.query({ url: "https://chat.deepseek.com/*" }, (tabs) =>
+            resolve(tabs[0] && tabs[0].id)
+          )
+        )
+    );
+    expect(preId).toBeGreaterThan(0);
+    expect(state.documentLoads).toBeGreaterThanOrEqual(1);
+
+    await openPanel(page);
+
+    // headless 下无法真实卸载 content script，这里把「第一次 connect」模拟成
+    // 无接收端（Receiving end does not exist）——正是桥接脚本未注入时的表现。
+    await sw.evaluate(() => {
+      const original = chrome.tabs.connect.bind(chrome.tabs);
+      let first = true;
+      chrome.tabs.connect = (tabId, info) => {
+        if (!first) return original(tabId, info);
+        first = false;
+        return {
+          name: info && info.name,
+          postMessage() {},
+          disconnect() {},
+          onMessage: { addListener() {} },
+          onDisconnect: {
+            addListener(fn) {
+              setTimeout(fn, 0);
+            },
+          },
+        };
+      };
+    });
+
+    await page.fill("#__dp-input", "reload 后还能用吗");
+    await page.click("#__dp-send");
+
+    await expect(
+      page.locator("#__dp-chat .__dp-msg.__dp-assistant:not([data-msg-type]) .__dp-bubble-content")
+    ).toContainText("这是网页版回复。", { timeout: 30000 });
+
+    // 连接失败触发 reload，content script 重新注入：文档至少加载两次
+    expect(state.documentLoads).toBeGreaterThanOrEqual(2);
+    // 复用同一个标签页，没有额外新建
+    const tabs = await sw.evaluate(
+      () =>
+        new Promise((resolve) => chrome.tabs.query({ url: "https://chat.deepseek.com/*" }, resolve))
+    );
+    expect(tabs.length).toBe(1);
+    expect(tabs[0].id).toBe(preId);
+    await chatPage.close();
   });
 });
