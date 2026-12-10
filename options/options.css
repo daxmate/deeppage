@@ -23,6 +23,9 @@ body {
   width: 100%;
   max-width: 920px;
   height: 55vh;
+  /* 新列表展开态更高，抬一下下限，避免「添加动作」被裁到可视区外 */
+  min-height: 540px;
+  max-height: 780px;
 }
 #options-layout {
   display: flex;
@@ -317,6 +320,8 @@ body {
 .qa-row.qa-open { background: #fcfcfd; }
 .qa-row.qa-open .qa-head { background: #fcfcfd; }
 .qa-row.qa-open .qa-sum { display: none; }
+/* 摘要隐藏后没有占位元素，标签需自己靠右，跟折叠行对齐 */
+.qa-row.qa-open .qa-tag { margin-left: auto; }
 .qa-row.qa-open .qa-chev { transform: rotate(90deg); color: #4a6cf7; }
 .qa-body { display: none; padding: 2px 16px 16px 44px; }
 .qa-row.qa-open .qa-body { display: flex; flex-direction: column; gap: 10px; }
