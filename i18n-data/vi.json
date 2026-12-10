@@ -452,6 +452,15 @@
   "thinkingFollowGlobal": {
     "message": "Theo cài đặt chung"
   },
+  "thinkingDone": {
+    "message": "Đã suy nghĩ sâu"
+  },
+  "thinkingInProgress": {
+    "message": "Đang suy nghĩ…"
+  },
+  "thinkingSeconds": {
+    "message": "$1 giây"
+  },
   "thinkingLabel": {
     "message": "Quá trình suy nghĩ"
   },

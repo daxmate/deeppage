@@ -38,8 +38,15 @@ async function sendMessage(opts = {}) {
     const fullTextPromise = new Promise((resolve, reject) => {
       let fullText = "";
       let reasoningText = "";
-      let thinkToggle = null;
-      let thinkBox = null;
+      // —— 思考区（独立可折叠区块，对齐 chat.deepseek.com 观感） ——
+      let thinkWrap = null;
+      let thinkHead = null;
+      let thinkTextEl = null;
+      let thinkTimeEl = null;
+      let thinkBody = null;
+      let thinkExpanded = true;
+      let thinkDone = false;
+      let thinkStartAt = 0;
       let hasThinking = false;
       // ---- 流式渲染节流状态 ----
       let renderDirty = false;
@@ -88,6 +95,30 @@ async function sendMessage(opts = {}) {
         if (wasAtBottom) scrollChat();
       }
 
+      function setThinkExpanded(expanded) {
+        if (!thinkWrap || !thinkHead || !thinkBody) return;
+        thinkExpanded = expanded;
+        thinkWrap.dataset.expanded = expanded ? "true" : "false";
+        thinkHead.setAttribute("aria-expanded", expanded ? "true" : "false");
+        thinkBody.style.display = expanded ? "" : "none";
+        if (expanded) thinkBody.scrollTop = thinkBody.scrollHeight;
+      }
+
+      function markThinkingDone() {
+        if (!thinkWrap || thinkDone) return;
+        thinkDone = true;
+        thinkWrap.dataset.state = "done";
+        if (thinkTextEl) thinkTextEl.textContent = t("thinkingDone") || "Thought for a while";
+        if (thinkStartAt) {
+          const seconds = Math.max(1, Math.round((Date.now() - thinkStartAt) / 1000));
+          if (seconds > 0 && thinkTimeEl) {
+            thinkTimeEl.textContent = " · " + t("thinkingSeconds", seconds);
+            thinkTimeEl.style.display = "";
+          }
+        }
+        setThinkExpanded(false);
+      }
+
       function createAssistantWithThinking() {
         if (assistantDiv) return;
         const loading = document.querySelector(".__dp-loading");
@@ -97,54 +128,75 @@ async function sendMessage(opts = {}) {
         assistantDiv = document.createElement("div");
         assistantDiv.className = "__dp-msg __dp-assistant";
 
-        // Bubble wraps everything: toggle + thinkBox + content
+        // Bubble wraps everything: think block + content
         assistantBubble = document.createElement("div");
         assistantBubble.className = "__dp-bubble";
 
-        // Toggle: 思考 ▾ (expanded) / 思考 ▸ (collapsed)
-        const label = t("thinkingLabel") || "思考过程";
-        thinkToggle = document.createElement("span");
-        thinkToggle.className = "__dp-think-toggle";
-        thinkToggle.innerHTML = label + " ▾";
-        thinkToggle.style.display = "none";
+        // 独立思考区块：head（图标 + 状态 + 用时 + 箭头）+ body（思考正文）
+        thinkWrap = document.createElement("div");
+        thinkWrap.className = "__dp-think";
+        thinkWrap.dataset.state = "streaming";
+        thinkWrap.dataset.expanded = "true";
 
-        // Thinking content box
-        thinkBox = document.createElement("div");
-        thinkBox.className = "__dp-think-box";
-        thinkBox.style.display = "none";
-        thinkBox.textContent = "";
+        thinkHead = document.createElement("div");
+        thinkHead.className = "__dp-think-head";
+        thinkHead.setAttribute("role", "button");
+        thinkHead.setAttribute("tabindex", "0");
+        thinkHead.setAttribute("aria-expanded", "true");
+
+        const icon = document.createElement("span");
+        icon.className = "__dp-think-icon";
+        icon.innerHTML =
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>';
+
+        thinkTextEl = document.createElement("span");
+        thinkTextEl.className = "__dp-think-text";
+        thinkTextEl.textContent = t("thinkingInProgress") || "Thinking…";
+
+        thinkTimeEl = document.createElement("span");
+        thinkTimeEl.className = "__dp-think-time";
+        thinkTimeEl.style.display = "none";
+
+        const chevron = document.createElement("span");
+        chevron.className = "__dp-think-chevron";
+        chevron.innerHTML =
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>';
+
+        thinkHead.appendChild(icon);
+        thinkHead.appendChild(thinkTextEl);
+        thinkHead.appendChild(thinkTimeEl);
+        thinkHead.appendChild(chevron);
+
+        thinkBody = document.createElement("div");
+        thinkBody.className = "__dp-think-body";
+
+        thinkWrap.appendChild(thinkHead);
+        thinkWrap.appendChild(thinkBody);
 
         // Content container (markdown renders here)
         const contentContainer = document.createElement("div");
         contentContainer.className = "__dp-bubble-content";
 
-        assistantBubble.appendChild(thinkToggle);
-        assistantBubble.appendChild(thinkBox);
+        assistantBubble.appendChild(thinkWrap);
         assistantBubble.appendChild(contentContainer);
         assistantDiv.appendChild(assistantBubble);
         chat.appendChild(assistantDiv);
         scrollChat();
 
-        // Override assistantBubble.innerHTML setter to write into contentContainer
-        // But actually we'll just reference contentContainer directly in the chunk handler
-        assistantBubble.__content = contentContainer;
-      }
-
-      function attachToggleHandler() {
-        if (!thinkToggle || thinkToggle._attached) return;
-        thinkToggle._attached = true;
-        const label = t("thinkingLabel") || "思考过程";
-        thinkToggle.addEventListener("click", (e) => {
+        // head 整行可点击 / 可键盘操作，切换展开折叠
+        const toggle = (e) => {
           e.stopPropagation();
-          const isCollapsed = thinkToggle.textContent.indexOf("▸") !== -1;
-          if (isCollapsed) {
-            thinkBox.style.display = "";
-            thinkToggle.innerHTML = label + " ▾";
-          } else {
-            thinkBox.style.display = "none";
-            thinkToggle.innerHTML = label + " ▸";
+          setThinkExpanded(!thinkExpanded);
+        };
+        thinkHead.addEventListener("click", toggle);
+        thinkHead.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            toggle(e);
           }
         });
+
+        assistantBubble.__content = contentContainer;
       }
 
       port.onMessage.addListener((resp) => {
@@ -152,13 +204,17 @@ async function sendMessage(opts = {}) {
           reasoningText += resp.text;
           if (!hasThinking) {
             hasThinking = true;
+            thinkStartAt = Date.now();
             createAssistantWithThinking();
           }
-          // Fill thinking text while streaming
-          thinkBox.textContent = reasoningText;
-          thinkBox.style.display = "";
-          thinkToggle.style.display = "";
-          thinkToggle.textContent = "▼";
+          // 流式中：状态文案保持「正在思考」，正文实时追加并滚到底
+          if (!thinkDone && thinkTextEl) {
+            thinkTextEl.textContent = t("thinkingInProgress") || "Thinking…";
+          }
+          if (thinkBody) {
+            thinkBody.textContent = reasoningText;
+            thinkBody.scrollTop = thinkBody.scrollHeight;
+          }
           scrollChat();
         } else if (resp.type === "chunk") {
           if (assistantDiv && !assistantBubble._hasContent) {
@@ -167,14 +223,8 @@ async function sendMessage(opts = {}) {
             const loading = document.querySelector(".__dp-loading");
             if (loading) loading.remove();
 
-            // Thinking done: collapse to ▸ text
-            if (hasThinking) {
-              const label = t("thinkingLabel") || "思考过程";
-              thinkBox.style.display = "none";
-              thinkToggle.innerHTML = label + " ▸";
-              thinkToggle.style.display = "";
-              attachToggleHandler();
-            }
+            // 正文开始：思考区切到 done 并自动折叠成一行
+            if (hasThinking) markThinkingDone();
           }
           fullText += resp.text;
           // 获取或创建 contentContainer
@@ -204,6 +254,8 @@ async function sendMessage(opts = {}) {
           scheduleRender(contentEl);
           if (wasAtBottom) scrollChat();
         } else if (resp.type === "done") {
+          // 兜底：仅思考无正文也要把状态切到 done
+          if (hasThinking) markThinkingDone();
           // 添加复制按钮
           if (assistantDiv && assistantBubble) {
             const copyBtn = document.createElement("button");
@@ -236,9 +288,13 @@ async function sendMessage(opts = {}) {
             }
             assistantBubble.innerHTML = markdownToHtml(reasoningText);
             fullText = reasoningText;
-            // 移除思考 toggle 和 box
-            if (thinkToggle) thinkToggle.remove();
-            if (thinkBox) thinkBox.remove();
+            // 移除思考区块（作为正文展示）
+            if (thinkWrap) thinkWrap.remove();
+            thinkWrap = null;
+            thinkHead = null;
+            thinkBody = null;
+            thinkTextEl = null;
+            thinkTimeEl = null;
           }
           // 流式结束：强制 flush 未渲染的剩余 chunk，确保最终内容完整
           if (fullText && assistantBubble && assistantBubble.__content) {

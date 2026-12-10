@@ -8,7 +8,8 @@ const state = {
   responseContent: "这是来自 mock 服务器的回复。",
   failNext: false,
   failNonStream: false, // 仅非流式请求失败（用于测标题生成降级，流式对话不受影响）
-  delayMs: 0,
+  delayMs: 0, // 每个 SSE chunk 之间的间隔（模拟思考/打字耗时）
+  reasoningContent: "", // 思考过程文本（以 reasoning_content 增量下发）
   requests: [],
 };
 
@@ -33,6 +34,8 @@ const server = http.createServer((req, res) => {
         state.requests = [];
         state.failNext = false;
         state.failNonStream = false;
+        state.delayMs = 0;
+        state.reasoningContent = "";
         sendJson(res, 200, { ok: true });
       } else {
         sendJson(res, 404, { error: "unknown mock endpoint" });
@@ -99,17 +102,32 @@ const server = http.createServer((req, res) => {
 
     if (isStream) {
       res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache" });
-      // 逐 token 发送，模拟打字机效果
-      for (const ch of content) {
+      const emitDelta = (delta) => {
+        if (res.writableEnded) return;
         res.write(
-          `data: ${JSON.stringify({ id: "mock-stream", object: "chat.completion.chunk", created: Date.now(), model: "mock", choices: [{ index: 0, delta: { content: ch }, finish_reason: null }] })}\n\n`
+          `data: ${JSON.stringify({ id: "mock-stream", object: "chat.completion.chunk", created: Date.now(), model: "mock", choices: [{ index: 0, delta, finish_reason: null }] })}\n\n`
         );
-      }
-      res.write(
-        `data: ${JSON.stringify({ id: "mock-stream", object: "chat.completion.chunk", created: Date.now(), model: "mock", choices: [{ index: 0, delta: {}, finish_reason: "stop" }] })}\n\n`
-      );
-      res.write("data: [DONE]\n\n");
-      res.end();
+      };
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      // 先下发思考过程（reasoning_content），再逐 token 下发正文，模拟打字机效果
+      (async () => {
+        for (const ch of state.reasoningContent || "") {
+          emitDelta({ reasoning_content: ch });
+          if (state.delayMs > 0) await sleep(state.delayMs);
+        }
+        for (const ch of content) {
+          emitDelta({ content: ch });
+          if (state.delayMs > 0) await sleep(state.delayMs);
+        }
+        if (res.writableEnded) return;
+        res.write(
+          `data: ${JSON.stringify({ id: "mock-stream", object: "chat.completion.chunk", created: Date.now(), model: "mock", choices: [{ index: 0, delta: {}, finish_reason: "stop" }] })}\n\n`
+        );
+        res.write("data: [DONE]\n\n");
+        res.end();
+      })().catch(() => {
+        if (!res.writableEnded) res.end();
+      });
     } else {
       sendJson(res, 200, {
         id: "mock-chat",

@@ -452,6 +452,15 @@
   "thinkingFollowGlobal": {
     "message": "Suivre le réglage global"
   },
+  "thinkingDone": {
+    "message": "Réflexion terminée"
+  },
+  "thinkingInProgress": {
+    "message": "Réflexion…"
+  },
+  "thinkingSeconds": {
+    "message": "$1 s"
+  },
   "thinkingLabel": {
     "message": "Réflexion"
   },

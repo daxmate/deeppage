@@ -452,6 +452,15 @@
   "thinkingFollowGlobal": {
     "message": "Globaler Einstellung folgen"
   },
+  "thinkingDone": {
+    "message": "Nachgedacht"
+  },
+  "thinkingInProgress": {
+    "message": "Denke nach…"
+  },
+  "thinkingSeconds": {
+    "message": "$1 s"
+  },
   "thinkingLabel": {
     "message": "Denkprozess"
   },

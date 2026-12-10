@@ -80,6 +80,9 @@
   --dp-export-menu-text: #374151;
   --dp-export-menu-hover: #f3f4f6;
   --dp-export-menu-item-border: #f3f4f6;
+  --dp-think-bg: rgba(74, 108, 247, 0.06);
+  --dp-think-head-hover: rgba(74, 108, 247, 0.1);
+  --dp-think-text: #64748b;
 
   /* Apply color vars */
   background: var(--dp-bg) !important;
@@ -165,6 +168,9 @@
   --dp-export-menu-text: #e4e5e7;
   --dp-export-menu-hover: #323338;
   --dp-export-menu-item-border: #373a40;
+  --dp-think-bg: rgba(107, 138, 255, 0.1);
+  --dp-think-head-hover: rgba(107, 138, 255, 0.16);
+  --dp-think-text: #a0a4b0;
 }
 
 /* 防宿主 svg 全局规则撑大/缩小图标：只限制外部尺寸，不覆盖内联 width/height 属性 */
@@ -1137,31 +1143,107 @@
   }
 }
 
-/* 思考 toggle（气泡内文字链接） */
-.__dp-think-toggle {
-  display: inline !important;
-  cursor: pointer;
-  user-select: none;
-  font-size: 12px !important;
-  color: var(--dp-text-secondary) !important;
-  transition: color 0.12s;
-  line-height: 1.6 !important;
+/* ===== 思考区块（独立可折叠；streaming → done 折叠成一行） ===== */
+.__dp-think {
+  margin: 2px 0 10px !important;
+  border-radius: 10px !important;
+  background: var(--dp-think-bg) !important;
+  overflow: hidden !important;
 }
-.__dp-think-toggle:hover {
-  color: var(--dp-text) !important;
-}
-/* 思考内容框（在气泡内部） */
-.__dp-think-box {
-  margin: 6px 0 8px 0 !important;
-  padding: 8px 10px !important;
-  border-radius: 6px !important;
-  background: var(--dp-hover-bg) !important;
-  white-space: pre-wrap !important;
-  word-break: break-word;
-  color: var(--dp-text-secondary) !important;
+.__dp-think-head {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 6px 10px !important;
+  border-radius: 8px !important;
+  font-size: 12.5px !important;
   line-height: 1.5 !important;
-  max-height: 240px;
+  color: var(--dp-think-text) !important;
+  cursor: pointer !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  transition: background-color 0.12s !important;
+}
+.__dp-think-head:hover {
+  background: var(--dp-think-head-hover) !important;
+}
+.__dp-think-icon {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 14px !important;
+  height: 14px !important;
+  flex: 0 0 auto !important;
+  color: var(--dp-link-color, #4a6cf7) !important;
+}
+.__dp-think-text {
+  flex: 0 0 auto !important;
+}
+.__dp-think-time {
+  color: var(--dp-think-text) !important;
+  opacity: 0.85 !important;
+  flex: 0 0 auto !important;
+}
+.__dp-think-chevron {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 14px !important;
+  height: 14px !important;
+  margin-left: auto !important;
+  color: var(--dp-think-text) !important;
+  transform: rotate(90deg) !important;
+  transition: transform 0.15s !important;
+}
+.__dp-think[data-expanded="false"] .__dp-think-chevron {
+  transform: rotate(0deg) !important;
+}
+.__dp-think-body {
+  margin: 0 !important;
+  padding: 6px 10px 2px 12px !important;
+  border-left: 2px solid var(--dp-link-color, #4a6cf7) !important;
+  color: var(--dp-think-text) !important;
+  font-size: 12.5px !important;
+  line-height: 1.7 !important;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+  max-height: 200px !important;
   overflow-y: auto !important;
   overscroll-behavior: contain;
-  font-size: 12px !important;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent 100%);
+}
+/* 流式「正在思考…」轻量流光动画 */
+@keyframes __dp-think-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+.__dp-think[data-state="streaming"] .__dp-think-text {
+  background: linear-gradient(
+    90deg,
+    var(--dp-think-text) 30%,
+    var(--dp-text) 50%,
+    var(--dp-think-text) 70%
+  ) !important;
+  background-size: 200% 100% !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  animation: __dp-think-shimmer 0.9s linear infinite !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .__dp-think[data-state="streaming"] .__dp-think-text {
+    animation: none !important;
+    background: none !important;
+    -webkit-text-fill-color: currentColor !important;
+    color: var(--dp-think-text) !important;
+  }
+  .__dp-think-chevron {
+    transition: none !important;
+  }
 }

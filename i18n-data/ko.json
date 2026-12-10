@@ -452,6 +452,15 @@
   "thinkingFollowGlobal": {
     "message": "전역 설정 따르기"
   },
+  "thinkingDone": {
+    "message": "깊이 생각함"
+  },
+  "thinkingInProgress": {
+    "message": "생각 중…"
+  },
+  "thinkingSeconds": {
+    "message": "$1초"
+  },
   "thinkingLabel": {
     "message": "생각 과정"
   },

@@ -452,6 +452,15 @@
   "thinkingFollowGlobal": {
     "message": "跟随全局设置"
   },
+  "thinkingDone": {
+    "message": "已深度思考"
+  },
+  "thinkingInProgress": {
+    "message": "正在思考…"
+  },
+  "thinkingSeconds": {
+    "message": "用时 $1 秒"
+  },
   "thinkingLabel": {
     "message": "思考过程"
   },

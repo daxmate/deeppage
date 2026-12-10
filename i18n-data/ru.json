@@ -452,6 +452,15 @@
   "thinkingFollowGlobal": {
     "message": "Следовать глобальной настройке"
   },
+  "thinkingDone": {
+    "message": "Размышление завершено"
+  },
+  "thinkingInProgress": {
+    "message": "Думаю…"
+  },
+  "thinkingSeconds": {
+    "message": "$1 с"
+  },
   "thinkingLabel": {
     "message": "Размышление"
   },

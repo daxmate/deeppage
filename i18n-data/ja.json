@@ -452,6 +452,15 @@
   "thinkingFollowGlobal": {
     "message": "グローバル設定に従う"
   },
+  "thinkingDone": {
+    "message": "深く考えました"
+  },
+  "thinkingInProgress": {
+    "message": "考え中…"
+  },
+  "thinkingSeconds": {
+    "message": "$1秒"
+  },
   "thinkingLabel": {
     "message": "思考過程"
   },
