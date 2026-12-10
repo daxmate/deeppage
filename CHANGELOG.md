@@ -20,6 +20,12 @@
 - **三个便捷按钮全变扳手图标**：旧存储快照缺 `id` 字段、`label` 还带 emoji 前缀，导致图标回退成同一个扳手。现加载时统一归一化（按文字反推 id、剥离前缀 emoji），自定义 prompt 不受影响
 - **选中提问按钮**在部分页面不可见、位置偏离选择区
 - **网页版标签页缺 bridge** 时自动重载一次后重试，避免首次使用报错
+- **便捷动作按钮悬停后文字消失**：悬停样式里的 `background` 缺少 `!important`，被基础规则的 `!important` 声明压住，于是白底配白字
+
+### 🧪 测试与 CI
+
+- **新增 main 分支 push / PR 触发的 E2E 工作流**：此前仓库只在打 tag 时跑 CI，只在 CI 暴露的问题要等到发版才发现
+- **修复 deepseek-web E2E 的 CI-only 失败**：`context.route()` 拦不住扩展 `chrome.tabs.create` 自建标签页的首个文档请求（Linux CI 必现），测试改为先由 Playwright 预置 chat 标签页，扩展复用
 
 ## [1.19.0] - 2026-08-12
 
