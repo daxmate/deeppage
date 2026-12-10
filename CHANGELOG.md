@@ -5,6 +5,21 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## [1.22.0] - 2026-12-10
+
+### ✨ 新功能
+
+- **PDF 接管与内置阅读页**：默认把以 `.pdf` 结尾的链接重定向到扩展自带的阅读页（pdf.js 渲染，文字可选中），右下角沿用原有悬浮按钮——总结全文、提炼要点、翻译、选中追问都能直接读 PDF 正文，多页论文不再需要先下载
+- **阅读页工具栏**：文件名、页码 `x / y`、缩放（相对「适配宽度」）、适配宽度按钮，以及「用 Chrome 原生打开」一键退回原生阅读器（URL 加 `?dpnative=1`）
+- **下载进度**：抓取 PDF 时显示百分比，慢速服务器上不再像卡死
+- **接管开关**：选项页「站点访问」新增「在 DeepPage 中打开 PDF」，默认开启；关掉即完全不干预 PDF 导航
+
+### 🛠 说明
+
+- PDF 字节在页面侧读取后再交给 pdf.js，避免部分服务器不支持 Range 请求导致加载挂起；仅在返回 401/403 时带 cookie 重试
+- 需要新增 `declarativeNetRequest` 权限与 `<all_urls>` host 权限（与既有 content script 范围一致）
+- 暂不支持扫描版（图片型）PDF 的文字提取，也不接管 `<iframe>` 内嵌 PDF 与 URL 不以 `.pdf` 结尾的 PDF
+
 ## [1.21.0] - 2026-12-10
 
 ### ✨ 新功能
