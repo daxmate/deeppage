@@ -18,7 +18,7 @@ Chat with DeepSeek while browsing — summarize, outline, translate, and ask que
 
 > **Keyless mode**: switch **API Provider** to **DeepSeek Web** in Options, log in to [chat.deepseek.com](https://chat.deepseek.com) in the browser, then click **Check login**. Summaries, translations and Q&A then reuse that session — no API Key required.
 
-![DeepPage options page: API provider, endpoint and request parameters](./docs/images/options.png)
+![DeepPage options page: web login, deep thinking and request parameters](./docs/images/options.png)
 
 ### PDF reading
 
