@@ -10,13 +10,16 @@ Chat with DeepSeek while browsing — summarize, outline, translate, and ask que
 
 1. Install the extension and visit any web page
 2. Click the DeepSeek icon at the bottom-right to open the chat panel
-3. On first use, configure your API Key:
+3. Sign in to DeepSeek — no API key needed:
    - Right-click the extension icon → **Options**
-   - Enter your [DeepSeek API Key](https://platform.deepseek.com/api_keys)
-   - Click **Save**
-4. Use the quick action buttons or type your own questions
+   - Under **Model → Web**, click **Log in**
+   - Sign in in the chat.deepseek.com window that pops up
+   - The window closes on its own once you're signed in, and the status shows **Logged in**
+4. Use the quick action buttons or ask your own questions
 
-> **Keyless mode**: switch **API Provider** to **DeepSeek Web** in Options, log in to [chat.deepseek.com](https://chat.deepseek.com) in the browser, then click **Check login**. Summaries, translations and Q&A then reuse that session — no API Key required.
+DeepPage talks to the DeepSeek web app only, reusing the session you already have at [chat.deepseek.com](https://chat.deepseek.com) — there is no API key, base URL or model picker to configure.
+
+> If you're signed out or your session expires, opening the panel or sending a message brings up the login window automatically; the message that failed is sent again once you're back in.
 
 ![DeepPage options page: web login, deep thinking and request parameters](./docs/images/options.png)
 
@@ -29,57 +32,55 @@ Links ending in `.pdf` are taken over into the built-in reader (pdf.js, selectab
 ## Features
 
 - **Inline Chat Panel** — Click the floating button to open a chat bubble on any page; **fullscreen mode** (header button / Esc toggle, fills viewport with 24px margin) for deeper long conversations
-- **Provider Status Indicator** — The floating button icon switches to the current AI provider's logo; hover to see the full "provider · model", refreshed live when settings change
 - **Quick Actions** — Customizable buttons for summarize, outline, translate, or anything you define; reorder buttons by drag-and-drop in the options page
 - **Full Page Context** — Automatically extracts page content as conversation context
 - **Conversation Memory** — Chat history persists per page, survives panel close
 - **Chat History** — Auto-saved conversations, browse/switch/delete/rename from history list, with keyword search (matches titles or message content); auto-generates an AI title after the first reply
 - **Page Context Persistence** — Saved with conversations, survives panel reloads
 - **Copy Replies** — Hover AI messages → copy button, one-click clipboard copy
-- **Streaming Output** — Real-time token-by-token rendering, typewriter effect without waiting for full response; can be disabled in options for APIs that only support non-streaming responses
+- **Streaming Output** — Real-time token-by-token rendering, typewriter effect without waiting for the full response
 - **Optimized Streaming Rendering** — rAF frame batching + long-text decimation keeps very long replies smooth
 - **Selection Query** — Select text on any page to reveal a floating button; uses page context + AI knowledge to explain the selection
-- **Conversation Trimming** — Auto-trims oldest message rounds (default 20) to avoid token limits; configurable via options
-- **Configurable Page Context Limit** — Max characters of page text sent to the AI is adjustable (default 15000, range 2000-50000); long pages no longer get a one-size-fits-all cut
+- **Conversation Trimming** — Auto-trims oldest message rounds (default 20, up to 100) to stay within the context window; adjustable in options
+- **Configurable Page Context Limit** — Max characters of page text sent to the AI is adjustable (default 15000, up to 50000); long pages no longer get a one-size-fits-all cut
 - **Clear Context** — One-click button in the panel header to reset conversation while keeping the latest message
 - **Export Conversation** — Export button: copy Markdown, copy plain text (markdown syntax auto-stripped), download .md, download PDF (bubble-style A4, CJK-friendly), or download Word document (standard .docx, monospace code blocks), with page title and URL
 - **Draggable / Resizable** — Panel position and size are freely adjustable; initial vertical centering
 - **Markdown Rendering** — Full GFM support via marked (headings, lists, tables, code blocks, blockquotes, task lists)
 - **Multi-language** — 10 languages with on-the-fly switching via panel or options
 - **Dark Mode** — Auto-adapts to system theme; manual toggle from panel or options
-- **Multi-API** — OpenAI-compatible (DeepSeek, Ollama, Groq, etc.) and Anthropic native format
-- **DeepSeek Web (no API key)** — Reuses your chat.deepseek.com login session for summaries, translations and Q&A without an API Key
-- **Custom Base URL** — Point to any server for self-hosted or third-party backends (all built-in provider domains are pre-authorized; self-hosted servers must allow cross-origin requests)
+- **DeepSeek Web Only (no API key)** — DeepPage reuses your chat.deepseek.com session for summaries, translations and Q&A; there is no API key, base URL or model selection to set up
+- **Attachments** — The paperclip in the composer takes multiple images / PDFs / Office and text files (≤20MB each, up to 5 per message), parses them first and sends them along with the message, with file chips and upload progress
+- **Deep Thinking / Web Search** — Two toggles shared by the panel toolbar and the options page: Deep Thinking uses the model's native reasoning channel, Web Search has DeepSeek search the web before answering; quick actions can still force thinking off
+- **Login Window** — When you're signed out or the session expires, a chat.deepseek.com login window opens automatically, closes itself after sign-in and resends the message that failed
 - **Site Blacklist** — Exclude sites where DeepPage should not appear (Options → Site Access): exact domains, `*.` wildcard subdomains, `:port` and port ranges, `#` comments; one-click "Block all local addresses" for localhost / 127.0.0.1 / etc.; changes apply instantly to open pages
 
 ## Privacy
 
 - The extension only reads text content from the current page (no images, styles, or scripts)
-- Page content is sent only to your chosen AI provider's API, never to any third party
-- You use your own API Key — data never passes through any intermediary
+- Page content goes only to chat.deepseek.com, under your own login session — no self-hosted relay and no third-party API keys
+- Nothing is sent to any other third party
 
 ## Architecture
 
 ```
 ┌──────────────────────┐   chrome.runtime   ┌──────────────────────┐
 │  Content Script      │ ──────────────────→│  Service Worker      │
-│  (Inline Chat UI)    │                    │  (API Calls)         │
-│  Extract Content     │ ←──────────────────│  Fetch Response      │
-│  User Interaction    │                    │  api.deepseek.com    │
+│  (Inline Chat UI)    │                    │  (Transport)         │
+│  Extract Content     │ ←──────────────────│  Stream Response     │
+│  User Interaction    │                    │                      │
 └──────────────────────┘                    └──────────┬───────────┘
-                                                       │
-                                                POST /v1/chat/completions
-                                                       │
-                                                ┌──────▼──────┐
-                                                │  DeepSeek   │
-                                                │  Official   │
-                                                │  API        │
-                                                └─────────────┘
+                                                       │ port
+                                             ┌─────────▼─────────┐
+                                             │  Hidden tab       │
+                                             │  chat.deepseek.com│
+                                             │  (your login)     │
+                                             └───────────────────┘
 ```
 
-- Direct DeepSeek API calls (OpenAI-compatible interface)
-- Supports `deepseek-v4-flash` and other DeepSeek models (model name customizable in options)
-- No hidden tabs, no PoW anti-scraping
+- Requests go out from a hidden chat.deepseek.com tab, reusing the session already in your browser (its cookies only live in that page context)
+- No API key, base URL or model name to configure; models and capabilities follow the web app
+- Your password is never touched — only the existing session is reused
 
 ## Development
 
@@ -121,7 +122,7 @@ npm test        # runs i18n validation + 39 E2E cases
 │   ├── i18n.js             # Translation loader (data in i18n-data/)
 │   ├── utils.js            # Utility functions
 │   ├── providers.js        # API provider config (single source of truth, shared by background/options)
-│   └── provider-icons.js   # Provider icon map (floating button status indicator)
+│   └── provider-icons.js   # Provider icon map
 ├── lib/                    # Third-party deps
 │   ├── marked.umd.min.js   # Markdown renderer (marked v15)
 │   ├── html2pdf.bundle.min.js  # PDF export
