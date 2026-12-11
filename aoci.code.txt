@@ -2,18 +2,18 @@
 
 ===/<repository>/===
 .gitattributes[CV3T]: F:强制全仓文本以 LF 检出，保证 AOCI 基线与指纹在各平台字节一致 | R:- | A:- | S:必须保留 * text=auto eol=lf；Windows 缺它会把整棵树判 stale
-.gitignore[CV3T]: F:忽略 node_modules、日志、.DS_Store、Thumbs.db 与 test-results 等本地产物 | R:- | A:- | S:test-results 与依赖树不入库，CI 由 npm ci 重建
+.gitignore[CV3T]: F:忽略依赖、日志、系统垃圾、E2E 产物与本地临时 worktree | R:- | A:- | S:test-results/ 与依赖不入库；.worktrees/ 为本地临时检出
 .prettierignore[FQ4T]: F:声明 Prettier 跳过的 vendored 压缩库、测试产物、构建目录与锁文件 | R:code:.prettierrc.json | A:- | S:package-lock.json 必须保留忽略，否则格式化会改写锁文件
 .prettierrc.json[FQ4T]: F:统一代码格式：双引号、分号、2 空格缩进、ES5 尾逗号、行宽 100 | R:code:.prettierignore,code:eslint.config.mjs | A:- | S:printWidth 100 与现有代码对齐，改动等于全仓重排
 AGENTS.md[SG8S]: F:AOCI 仓库认知接入说明：认知层用途、MCP 入口、建立与恢复流程、收尾维护和写入边界 | R:code:aoci.txt,code:aoci.meta.txt,code:.aoci/config.json | A:aoci_rules,aoci_overview,aoci_maintain,aoci_update_entry | S:受管区块由 aoci 重写，手改会被覆盖；实时 Guide 与工具 Schema 优先于本文
-CHANGELOG.md[SV7L]: F:Keep a Changelog 形式的中文变更史：Unreleased 记录未发版改动，已发版本按月日归档 | R:code:manifest.json,code:package.json | A:- | S:新改动只写 Unreleased；发版时把该段改名为带日期的版本号；已发布段不重写
+CHANGELOG.md[SV7L]: F:Keep a Changelog 格式的中文变更史：已发版本按版本号与日期倒序，含功能、修复、测试分组 | R:code:manifest.json,code:package.json | A:- | S:发版时新增「版本号 + 日期」段，已发布段不重写；版本号须与 manifest.json、package.json 同步
 LICENSE[SG3T]: F:MIT 许可证，版权 2026 daxmate | R:- | A:- | S:发布 zip 必须包含本文件，条款不得改写
-README.en.md[SG6S]: F:英文项目说明：安装、免 Key 网页版、功能清单、隐私与架构 | R:code:README.md,code:docs/DEVELOPMENT.md | A:- | S:与中文 README 互为翻译，功能条目需同步增删
-README.md[SG8S]: F:项目主说明：开发者模式安装、API Key 与网页版免 Key 配置、功能总览、隐私与架构图 | R:code:README.en.md,code:docs/DEVELOPMENT.md,code:docs/RELEASING.md | A:- | S:功能清单是用户可见承诺，改动需同步 README.en.md 与 CHANGELOG
+README.en.md[SG6S]: F:英文项目说明：安装、DeepSeek 网页版登录（免 Key）、功能、隐私、架构与开发测试 | R:code:README.md,code:docs/DEVELOPMENT.md | A:- | S:与中文 README 互为翻译，功能条目与发版说明需同步增删
+README.md[SG8S]: F:项目主说明：开发者模式安装、网页版登录（免 Key）、功能总览、隐私、架构与开发/测试/贡献 | R:code:README.en.md,code:docs/DEVELOPMENT.md,code:CHANGELOG.md | A:- | S:功能清单是用户可见承诺，改动需同步 README.en.md 与 CHANGELOG；新增 UI 文案须补 10 种语言
 TODO.md[SG5T]: F:待办与功能想法清单，按 P0/P1/P2 规则排序，已完成项归档到 CHANGELOG | R:code:CHANGELOG.md | A:- | S:每开新功能前先清一条 P0
-eslint.config.mjs[XQ7M]: F:ESLint flat config：按内容脚本/ES 模块/CommonJS/测试四类环境分区，集中声明 content script 共享全局供 no-undef 识别 | R:code:package.json,code:.prettierrc.json | A:contentScriptGlobals | S:新增 content script 全局函数或变量必须同步补进白名单，否则 lint 报 no-undef
-manifest.json[FV9S]: F:MV3 清单：service worker、三段 content scripts（页面 UI、MAIN world 桥、隔离中继）、host_permissions、选项页与本地化入口 | R:code:background/background.js,code:content/content.js,code:content/web-bridge/main.js,code:options/options.html | A:content_scripts,host_permissions | S:content script 加载顺序即依赖顺序 state→history→render→send→export；chat.deepseek.com 排除出 UI 脚本；新增 API 域名须同步 host_permissions
-package.json[FV6T]: F:npm 脚本与开发依赖：Playwright 测试、ESLint、Prettier、i18n 校验与版本 bump | R:code:playwright.config.js,code:scripts/check-i18n.mjs | A:npm test,npm run lint,npm run format:check,npm run bump:version | S:pretest 自动跑 check:i18n；version 必须与 manifest.json 同步
+eslint.config.mjs[XQ7M]: F:ESLint flat config：按内容脚本（浏览器+项目全局白名单）、ES 模块、CommonJS 测试服务器、Node 测试/脚本四类环境分区，并统一关闭 no-redeclare、其余规则保持警告级 | R:code:package.json,code:.prettierrc.json | A:contentScriptGlobals | S:content script 是全局脚本，新增顶层函数/变量必须同步加入 contentScriptGlobals，否则 no-undef 拦截；no-empty 仅放行空 catch；tests 块要显式列出 page.evaluate 用的浏览器全局
+manifest.json[FV9S]: F:MV3 清单：service worker、三段 content scripts（页面 UI、MAIN world 桥、隔离中继）、host_permissions、PDF 阅读页资源与选项页入口 | R:code:background/background.js,code:content/content.js,code:content/web-bridge/main.js,code:pdf/viewer.html | A:content_scripts,host_permissions,web_accessible_resources,options_page | S:content script 顺序即依赖顺序 state→history→render→send→export；chat.deepseek.com 从 UI 脚本排除只注入桥接；pdf/viewer.html 与 pdf.*.mjs 必须在 web_accessible_resources，否则重定向后打不开
+package.json[FV6T]: F:npm 脚本与开发依赖：Playwright 测试、ESLint、Prettier、i18n 校验、版本 bump；pdfjs-dist 提供 lib 下的 pdf.js 产物 | R:code:playwright.config.js,code:scripts/check-i18n.mjs,code:scripts/bump-version.mjs | A:npm test,npm run lint,npm run format:check,npm run bump:version | S:pretest 自动跑 check:i18n；version 必须与 manifest.json 同步
 playwright.config.js[TQ5T]: F:Playwright 配置：单 worker 串行、headless 1600x1000、自动启动 mock-server 并注入 MOCK_PORT 与 EXT_PATH | R:code:tests/mock-server.js,code:package.json | A:MOCK_PORT,EXT_PATH | S:扩展测试共享浏览器故 workers=1 且不并行；webServer 复用已存在进程
 
 ===/<repository>/.github/workflows/===
@@ -21,28 +21,28 @@ release.yml[OV7T]: F:打 v* 标签时先跑 i18n 与全部 E2E，再打包扩展
 test.yml[OV6T]: F:push main 与 PR 的 CI：装依赖与 chromium，跑 lint、format:check 和全部 Playwright 用例并上传失败报告 | R:code:package.json,code:.github/workflows/release.yml | A:- | S:失败才上传 playwright-report 与 test-results，保留 7 天
 
 ===/<repository>/_locales/zh_CN/===
-messages.json[LL7L]: F:扩展清单 zh_CN 本地化文案：名称、描述与右键菜单提示，共 177 个 key | R:code:manifest.json | A:- | S:仅 _locales 一层生效；面板运行时文案走 i18n-data，两者各自维护
+messages.json[LL7L]: F:Chrome default_locale 的 zh_CN 文案镜像：manifest 名称/描述与全部 UI 文案的 chrome.i18n 兜底，共 200 个 key | R:code:manifest.json,code:i18n-data/zh_CN.json,code:js/i18n.js | A:- | S:key 集合须与 i18n-data/zh_CN.json 完全一致；manifest 的 __MSG_extName__/__MSG_extDesc__ 从这里解析
 
 ===/<repository>/background/===
-background.js[EN9L]: F:Service Worker 入口：读设置拼系统提示，按 OpenAI/Anthropic 格式请求并流式回传，另含非流式聊天、标题生成、连接测试与模型列表 | R:code:js/providers.js,code:background/deepseek-web.js,code:content/chat/send.js | A:getSettings,buildBody,parseStreamChunk,handleChat,generateTitle,testApiConnection | S:API Key 只读 storage.local 并迁移清除 sync 旧值；port 名固定 chat-stream，消息为 chunk/reasoning_chunk/done/error；网页版强制 thinking 开启；流式无 data 行时按整段 JSON 兜底解析
-deepseek-web.js[IN8M]: F:deepseek-web 传输层：复用或新建隐藏 chat.deepseek.com 标签页，经 port 发指令，处理空闲超时、中断与 bridge 缺失重载 | R:code:content/web-bridge/bridge.js,code:content/web-bridge/main.js,code:background/background.js | A:ensureTab,streamWebChat,probeWebLogin,WebProviderError | S:同一标签页内 chat 串行（chatChain）；标签页就绪 30s、空闲 120s 超时；仅 bridge 缺失时 reload 重试一次
+background.js[EN9L]: F:Service Worker 入口：设置读取与网页版回落、登录小窗、PDF 接管、chat-stream 流式转发及标题与连接测试 | R:code:background/deepseek-web.js,code:js/providers.js,code:content/chat/send.js,code:pdf/viewer.html | A:getSettings,openWebLogin,mergeMessagesToPrompt,syncPdfViewerRules,handleChat,generateTitle | S:收费 provider 从 UI 隐藏，旧配置一律回落 deepseek-web；API Key 只存 storage.local 并迁移清除 sync 旧值；port 名 chat-stream，消息为 chunk/reasoning_chunk/upload_status/done/error；登录窗 2s 轮询、5min 超时
+deepseek-web.js[IN8M]: F:网页版传输层：复用或新建隐藏 chat.deepseek.com 标签页，经 port 发 probe/chat/upload 指令并回收流式文本 | R:code:content/web-bridge/bridge.js,code:content/web-bridge/main.js,code:background/background.js | A:ensureTab,streamWebChat,uploadFile,probeWebLogin,requestWithBridgeRetry | S:同一标签页 chat 串行（chatChain），附件上传另有 uploadChain；标签页就绪 30s、空闲 120s 超时；仅 bridge 缺失（未收到任何消息）时 reload 重试一次
 
 ===/<repository>/content/chat/===
 export.js[DU6M]: F:对话导出：Markdown/纯文本格式化、.md 下载、PDF 截图式 A4 与 .docx 生成，含页面标题和 URL | R:code:content/chat/state.js,code:content/chat/render.js | A:formatExportMarkdown,formatExportText,exportPdf,exportWord,exportConversation | S:PDF 导出容器在 onclone 中固定到视口顶部，否则长页面截图错位；下载时置 _suppressClose 防面板被误关
 history.js[DU7M]: F:对话历史：列表与关键词过滤、切换/删除/重命名、首屏恢复活动对话、欢迎语与上下文提示 | R:code:content/chat/state.js,code:content/chat/render.js | A:renderHistoryList,renderHistoryResults,startRename,commitRename,deleteConversation,loadActiveConversation | S:输入时只重渲染结果区以保住搜索框焦点；重命名非空即 titleLocked，空白回退原标题；Esc 清空后 blur 走回退
-render.js[DU6S]: F:消息渲染：气泡与 Markdown 正文、思考折叠块、复制/删除按钮、loading 与上下文条、登录提示 | R:code:content/chat/state.js,code:content/chat/send.js | A:addMsg,attachDelBtn,deleteMessage,showLoading,updateContext | S:skipTrack 消息不写入 currentMessages，删除时按 DOM 位置回退匹配；删除按钮须 stopPropagation 否则误关面板
-send.js[DU9M]: F:发送与流式接收：开 chat-stream port，按 reasoning_chunk/chunk 分流渲染思考与正文，rAF 节流，结束后落库并异步生成标题 | R:code:content/chat/state.js,code:content/chat/render.js,code:background/background.js | A:sendMessage,generateTitleAsync | S:_sending 全局互斥；超 3000 字降频到 100ms；done/error 必须 flush 未渲染内容；仅思考无正文时把思考当正文展示
-state.js[PD7S]: F:共享会话状态与持久化：对话增删改查、轮次裁剪、清空上下文、页面上下文存取与标题截断 | R:code:content/chat/history.js,code:content/chat/send.js,code:content/chat/export.js | A:loadConversations,saveConversations,getOrCreateConv,trimConversation,clearContext,saveCurrentMessages | S:键 deeppage_convs 存 storage.local；空对话从存储移除；maxRounds 默认 20 且按 user+assistant 成对裁剪
+render.js[DU6S]: F:消息渲染：Markdown 气泡、思考折叠块、附件名、复制/删除按钮、loading、上下文条与登录提示 | R:code:js/utils.js,code:content/chat/state.js,code:content/chat/send.js | A:addMsg,deleteMessage,showLoading,updateContext,showLoginNotice | S:skipTrack 消息（欢迎/上下文已加载）不入 currentMessages，删除时按 DOM 位置回退匹配；删除按钮须 stopPropagation，否则误判面板外点击而关闭面板
+send.js[DU9M]: F:发送与流式接收：开 chat-stream port，按 reasoning_chunk/chunk 分流渲染，rAF 节流，结束后落库并异步生成标题 | R:code:content/chat/state.js,code:content/chat/render.js,code:background/background.js | A:sendMessage,generateTitleAsync,showUploadStatus | S:_sending 全局互斥；超 3000 字降频到 100ms；done/error 必须 flush 未渲染内容；LOGIN_REQUIRED 撤掉用户消息并在登录后重发一次；仅思考无正文时把思考当正文展示
+state.js[PD7S]: F:共享会话状态与持久化：storage.local 读写对话、轮次裁剪、清空上下文、页面上下文与标题截断 | R:code:content/chat/history.js,code:content/chat/send.js,code:content/chat/export.js | A:loadConversations,saveCurrentMessages,getOrCreateConv,trimConversation,clearContext,switchConversation | S:键 deeppage_convs 存 storage.local；空对话从存储移除；maxRounds 默认 20 且按 user+assistant 成对裁剪；标题取首条用户消息前 50 字
 
 ===/<repository>/content/===
-content.css[CU8L]: F:面板与交互样式：CSS 变量明暗主题、布局与气泡、历史列表、拖拽手柄、选区按钮与思考区块动画 | R:code:content/sidebar.js,code:content/chat/render.js,code:content/chat/send.js | A:__dp-panel,__dp-think,__dp-fullscreen,__dp-resize-handle | S:宿主全局 CSS 会压控件，关键尺寸需 !important 或内联兜底；全屏/拖拽写内联 left/top/width 也需 !important 覆盖
+content.css[CU8L]: F:面板与交互样式：明暗主题变量、布局与气泡、历史/导出菜单、拖拽手柄、网页版开关与附件 chip | R:code:content/sidebar.js,code:content/chat/render.js,code:content/chat/send.js | A:__dp-panel,__dp-think,__dp-fullscreen,__dp-resize-handle | S:宿主全局 CSS 会压控件，关键尺寸需 !important 或内联兜底；全屏与拖拽写内联 left/top/width 也需 !important 覆盖；#__dp-panel 默认 display:none，加 __dp-open 才 flex
 content.js[EU5T]: F:content script 入口：命中站点黑名单不注入，黑名单变更实时创建或销毁 UI，非 HTML 文档直接跳过 | R:code:content/sidebar.js,code:js/site-filter.js | A:isCurrentSiteBlocked,maybeCreateButton | S:非 text/html 文档不能注入，innerHTML 会抛 XML 解析错；content script 顶层禁止 return
-sidebar.js[AU9L]: F:面板 UI 主体：悬浮按钮与面板创建、拖拽缩放全屏、快捷动作、历史与导出菜单、选区提问、SPA 清理与提供商图标 | R:code:content/chat/state.js,code:content/chat/send.js,code:content/content.css,code:content/spa-patch.js | A:createButton,createChatPanel,togglePanel,enableDrag,enableResize,onSelAsk | S:位移超阈值才 setPointerCapture，否则 header 菜单点击失效；内联样式不写 display，避免压过 __dp-hidden；全局监听器用具名引用以便精确移除
+sidebar.js[AU9L]: F:面板 UI 主体：悬浮按钮与面板、拖拽缩放全屏、快捷动作、历史与导出菜单、选区提问、附件与登录交互 | R:code:content/chat/state.js,code:content/chat/send.js,code:content/content.css,code:content/spa-patch.js | A:createButton,createChatPanel,togglePanel,enableDrag,enableResize,onSelAsk | S:位移超阈值才 setPointerCapture，否则 header 菜单点击失效；内联样式不写 display，避免压过 __dp-hidden；全局监听器具名引用以便精确移除；附件上限 5 个/20MB
 spa-patch.js[EU4T]: F:MAIN world 补丁：包装 history.pushState/replaceState 并派发 dp:spa-navigate，供隔离世界清理面板状态 | R:code:content/sidebar.js | A:dp:spa-navigate | S:只补丁一次（__dpSpaPatched 守卫），保留原返回值
 
 ===/<repository>/content/web-bridge/===
 bridge.js[IN7T]: F:隔离世界中继：把 SW 的 port 消息转到页面 MAIN world，并把 to-isolated 信封消息回传 port | R:code:content/web-bridge/main.js,code:background/deepseek-web.js | A:deepseek-web,__dpWeb,dir | S:只接受 __dpWeb=true 且 dir=to-isolated 的消息；port 断开时静默丢弃，等 SW 重连
-main.js[IN9L]: F:页面桥：读 localStorage.userToken 同源调用 DeepSeek 网页接口，内嵌 WASM 解 PoW，解析 SSE 并按通道去重输出思考与正文 | R:code:content/web-bridge/bridge.js,code:background/deepseek-web.js | A:runChat,probeLogin,createSseParser,createDeltaFilter,buildPowHeader,solvePow | S:增量可能是累积快照，须按通道去重（完全相同丢弃、前缀只发后缀）；THINK 前缀片段归思考通道；页面卸载 abort 全部在途请求
+main.js[IN9L]: F:页面桥（MAIN world）：用 localStorage.userToken 同源请求 chat.deepseek.com 的会话、PoW、上传与补全接口，内嵌 WASM 解 PoW，解析 SSE 并按通道去重后把思考/正文转发给隔离世界 | R:code:content/web-bridge/bridge.js,code:background/deepseek-web.js | A:runChat,runUpload,probeLogin,solvePow,createSseParser,createFilteredSink | S:无 type 的 {v} 续写须继承上一片段的 thinking/text 通道，否则思考混入正文；同一通道可能发累积快照，须去重（相同丢弃、前缀只发后缀）且 [DONE] 后重置；上传须删掉手动 Content-Type 让浏览器补 multipart boundary，PoW 头为 x-ds-pow-response；同标签页 chat/upload 各自串行，pagehide 时 abort 全部
 
 ===/<repository>/docs/===
 DEVELOPMENT.md[SG6S]: F:开发者指南：新增 API 提供商只改 js/providers.js、测试与 i18n 维护命令、代码结构速览 | R:code:js/providers.js,code:docs/RELEASING.md | A:npm run check:i18n,npm test | S:新增提供商后需同步 options 测试里的提供商数量断言
@@ -53,38 +53,45 @@ openclaw-channel-integration.md[SN7M]: F:OpenClaw Channel 集成预研：Gateway
 gateway-ws-probe.mjs[XN5S]: F:OpenClaw Gateway WS 协议探针：Ed25519 设备身份、握手 challenge→connect→hello-ok、chat.send 与事件流 | R:code:docs/openclaw-channel-integration.md | A:OPENCLAW_GATEWAY_TOKEN | S:deviceId 是公钥 SHA-256 而非 uuid；需 Node 22+ 内置 WebSocket；仅预研，不属于扩展运行代码
 
 ===/<repository>/i18n-data/===
-de.json[LL7L]: F:德语界面文案包：177 个 key，与 zh_CN 结构一致，供面板与选项页运行时切换 | R:code:i18n-data/zh_CN.json,code:js/i18n.js,code:scripts/check-i18n.mjs | A:- | S:key 集合与占位符必须与 zh_CN 完全一致，否则 check:i18n 失败
-en.json[LL7L]: F:英语界面文案包：177 个 key，与 zh_CN 结构一致，供面板与选项页运行时切换 | R:code:i18n-data/zh_CN.json,code:js/i18n.js,code:scripts/check-i18n.mjs | A:- | S:key 集合与占位符必须与 zh_CN 完全一致，否则 check:i18n 失败
-es.json[LL7L]: F:西班牙语界面文案包：177 个 key，与 zh_CN 结构一致，供面板与选项页运行时切换 | R:code:i18n-data/zh_CN.json,code:js/i18n.js,code:scripts/check-i18n.mjs | A:- | S:key 集合与占位符必须与 zh_CN 完全一致，否则 check:i18n 失败
-fr.json[LL7L]: F:法语界面文案包：177 个 key，与 zh_CN 结构一致，供面板与选项页运行时切换 | R:code:i18n-data/zh_CN.json,code:js/i18n.js,code:scripts/check-i18n.mjs | A:- | S:key 集合与占位符必须与 zh_CN 完全一致，否则 check:i18n 失败
-ja.json[LL7L]: F:日语界面文案包：177 个 key，与 zh_CN 结构一致，供面板与选项页运行时切换 | R:code:i18n-data/zh_CN.json,code:js/i18n.js,code:scripts/check-i18n.mjs | A:- | S:key 集合与占位符必须与 zh_CN 完全一致，否则 check:i18n 失败
-ko.json[LL7L]: F:韩语界面文案包：177 个 key，与 zh_CN 结构一致，供面板与选项页运行时切换 | R:code:i18n-data/zh_CN.json,code:js/i18n.js,code:scripts/check-i18n.mjs | A:- | S:key 集合与占位符必须与 zh_CN 完全一致，否则 check:i18n 失败
-ru.json[LL7L]: F:俄语界面文案包：177 个 key，与 zh_CN 结构一致，供面板与选项页运行时切换 | R:code:i18n-data/zh_CN.json,code:js/i18n.js,code:scripts/check-i18n.mjs | A:- | S:key 集合与占位符必须与 zh_CN 完全一致，否则 check:i18n 失败
-vi.json[LL7L]: F:越南语界面文案包：177 个 key，与 zh_CN 结构一致，供面板与选项页运行时切换 | R:code:i18n-data/zh_CN.json,code:js/i18n.js,code:scripts/check-i18n.mjs | A:- | S:key 集合与占位符必须与 zh_CN 完全一致，否则 check:i18n 失败
-zh_CN.json[LL7L]: F:简体中文界面文案包：177 个 key，与 zh_CN 结构一致，供面板与选项页运行时切换 | R:code:i18n-data/zh_CN.json,code:js/i18n.js,code:scripts/check-i18n.mjs | A:- | S:key 集合与占位符必须与 zh_CN 完全一致，否则 check:i18n 失败
-zh_TW.json[LL7L]: F:繁体中文界面文案包：177 个 key，与 zh_CN 结构一致，供面板与选项页运行时切换 | R:code:i18n-data/zh_CN.json,code:js/i18n.js,code:scripts/check-i18n.mjs | A:- | S:key 集合与占位符必须与 zh_CN 完全一致，否则 check:i18n 失败
+de.json[LL7L]: F:德语界面文案包：与 zh_CN 同构的 200 个 key，Chrome messages.json 嵌套格式，供运行时切换语言加载 | R:code:i18n-data/zh_CN.json,code:js/i18n.js,code:scripts/check-i18n.mjs | A:- | S:与 zh_CN 的 key 集合及 $N 占位符必须完全一致，否则 check:i18n 失败；不可移入 _locales/——Chrome 会按当前 UI 语言虚拟化该目录
+en.json[LL7L]: F:英语界面文案包：与 zh_CN 同构的 200 个 key，Chrome messages.json 嵌套格式，供运行时切换语言加载 | R:code:i18n-data/zh_CN.json,code:js/i18n.js,code:scripts/check-i18n.mjs | A:- | S:与 zh_CN 的 key 集合及 $N 占位符必须完全一致，否则 check:i18n 失败；不可移入 _locales/——Chrome 会按当前 UI 语言虚拟化该目录
+es.json[LL7L]: F:西班牙语界面文案包：与 zh_CN 同构的 200 个 key，Chrome messages.json 嵌套格式，供运行时切换语言加载 | R:code:i18n-data/zh_CN.json,code:js/i18n.js,code:scripts/check-i18n.mjs | A:- | S:与 zh_CN 的 key 集合及 $N 占位符必须完全一致，否则 check:i18n 失败；不可移入 _locales/——Chrome 会按当前 UI 语言虚拟化该目录
+fr.json[LL7L]: F:法语界面文案包：与 zh_CN 同构的 200 个 key，Chrome messages.json 嵌套格式，供运行时切换语言加载 | R:code:i18n-data/zh_CN.json,code:js/i18n.js,code:scripts/check-i18n.mjs | A:- | S:与 zh_CN 的 key 集合及 $N 占位符必须完全一致，否则 check:i18n 失败；不可移入 _locales/——Chrome 会按当前 UI 语言虚拟化该目录
+ja.json[LL7L]: F:日语界面文案包：与 zh_CN 同构的 200 个 key，Chrome messages.json 嵌套格式，供运行时切换语言加载 | R:code:i18n-data/zh_CN.json,code:js/i18n.js,code:scripts/check-i18n.mjs | A:- | S:与 zh_CN 的 key 集合及 $N 占位符必须完全一致，否则 check:i18n 失败；不可移入 _locales/——Chrome 会按当前 UI 语言虚拟化该目录
+ko.json[LL7L]: F:韩语界面文案包：与 zh_CN 同构的 200 个 key，Chrome messages.json 嵌套格式，供运行时切换语言加载 | R:code:i18n-data/zh_CN.json,code:js/i18n.js,code:scripts/check-i18n.mjs | A:- | S:与 zh_CN 的 key 集合及 $N 占位符必须完全一致，否则 check:i18n 失败；不可移入 _locales/——Chrome 会按当前 UI 语言虚拟化该目录
+ru.json[LL7L]: F:俄语界面文案包：与 zh_CN 同构的 200 个 key，Chrome messages.json 嵌套格式，供运行时切换语言加载 | R:code:i18n-data/zh_CN.json,code:js/i18n.js,code:scripts/check-i18n.mjs | A:- | S:与 zh_CN 的 key 集合及 $N 占位符必须完全一致，否则 check:i18n 失败；不可移入 _locales/——Chrome 会按当前 UI 语言虚拟化该目录
+vi.json[LL7L]: F:越南语界面文案包：与 zh_CN 同构的 200 个 key，Chrome messages.json 嵌套格式，供运行时切换语言加载 | R:code:i18n-data/zh_CN.json,code:js/i18n.js,code:scripts/check-i18n.mjs | A:- | S:与 zh_CN 的 key 集合及 $N 占位符必须完全一致，否则 check:i18n 失败；不可移入 _locales/——Chrome 会按当前 UI 语言虚拟化该目录
+zh_CN.json[LL7L]: F:简体中文界面文案包（基准语言）：Chrome messages.json 嵌套格式的 200 个 key，供面板与选项页按当前语言加载 | R:code:js/i18n.js,code:scripts/check-i18n.mjs,code:_locales/zh_CN/messages.json | A:- | S:作基准：其余 9 个语言与 _locales/zh_CN/messages.json 的 key 集合都对齐它，新增 key 须同步全部 10 个语言文件与兜底文件；$N 占位符各语言必须一致
+zh_TW.json[LL7L]: F:繁体中文界面文案包：与 zh_CN 同构的 200 个 key，Chrome messages.json 嵌套格式，供运行时切换语言加载 | R:code:i18n-data/zh_CN.json,code:js/i18n.js,code:scripts/check-i18n.mjs | A:- | S:与 zh_CN 的 key 集合及 $N 占位符必须完全一致，否则 check:i18n 失败；不可移入 _locales/——Chrome 会按当前 UI 语言虚拟化该目录
 
 ===/<repository>/js/===
 i18n.js[LL7S]: F:运行时多语言：按语言 fetch i18n-data 并缓存到 window.__dp_messages，提供 t() 占位符替换与 chrome.i18n 兜底 | R:code:i18n-data/zh_CN.json,code:js/utils.js | A:t,loadLanguage,setLanguage,detectLanguage,getCurrentLang | S:不能放 _locales，Chrome 会虚拟化返回当前 UI locale；语言偏好存 storage.sync 的 language 键
 icons.js[XU4S]: F:自绘 feather 风格 SVG 图标库，返回 currentColor 着色的 svg 字符串 | R:code:js/provider-icons.js,code:content/sidebar.js | A:iconSummarize,iconOutline,iconTranslate,iconAsk,iconSend,iconClose | S:颜色随 currentColor，勿写死 fill
 provider-icons.js[XU5S]: F:提供商单色 SVG path 数据与显示名、回退图标，供悬浮按钮与选项页渲染 | R:code:js/providers.js,code:content/sidebar.js | A:PROVIDER_ICONS,PROVIDER_LABELS,PROVIDER_ICON_FALLBACK | S:path 来自 simple-icons 等来源，改动需保留商标归属；未知 provider 走回退图标
-providers.js[FC6S]: F:提供商单一数据源：14 项 id/label/type/baseUrl/默认 model/keyLink，含 deepseek-web 免 Key 与 custom 自定义入口 | R:code:background/background.js,code:options/options.js | A:API_PROVIDERS,API_PROVIDER_MAP | S:custom 的 baseUrl/model 必须留空；新增提供商需同步 host_permissions 与 options 测试数量断言
+providers.js[FC6S]: F:提供商单一数据源：14 项（13 家 API + custom）的 id/label/type/baseUrl/默认 model/keyLink，v1.23 起仅 deepseek-web 可见 | R:code:background/background.js,code:options/options.js,code:background/deepseek-web.js | A:API_PROVIDERS,API_PROVIDER_MAP,VISIBLE_API_PROVIDERS,isProviderVisible | S:hidden:true 的 provider 仍保留请求路径但 UI 不渲染；旧配置 provider 不可见时回落 deepseek-web；custom 的 baseUrl/model 必须留空
 quick-actions.js[FU5T]: F:快捷动作快照归一化：补缺失 id、剥离 label 前导 emoji，纯函数且幂等 | R:code:options/options.js,code:content/sidebar.js | A:normalizeQuickActions,stripLabelEmoji | S:thinking 为空时仅 label 与 prompt 都等于默认动作才判 off，否则 default
 site-filter.js[FG7S]: F:站点黑名单纯函数：解析精确域名/通配子域/IPv6/端口区间规则并匹配当前 URL，返回校验错误行号 | R:code:content/content.js,code:options/options.js | A:parseSiteRule,parseSiteRules,siteMatches,currentPortNumber,LOCAL_ADDRESS_RULES | S:不支持协议/路径/查询参数；默认端口按协议换算 443/80；有非法规则时调用方视为不拦截
 toast.js[FU4T]: F:SweetAlert2 toast 封装：成功/失败/信息三色提示，悬停暂停计时 | R:code:lib/sweetalert2.all.min.js,code:content/chat/export.js | A:showToast,toastSuccess,toastError,toastInfo | S:依赖全局 Sweetalert2，加载顺序必须在其后
-utils.js[CG6T]: F:通用工具：ID 生成、相对时间、HTML 转义、Markdown 渲染与剥离、页面正文提取截断、聊天滚动 | R:code:lib/marked.umd.min.js,code:js/i18n.js | A:generateId,escapeHtml,markdownToHtml,markdownToPlainText,extractPageContent | S:截断长度默认 15000 可被 maxContextLen 覆盖；优先 article/main，否则克隆 body 去脚本导航再取文本
+utils.js[CG6S]: F:通用工具：ID 生成、相对时间、HTML 转义、Markdown 渲染与纯文本剥离、页面正文提取与截断、聊天滚动 | R:code:lib/marked.umd.min.js,code:js/i18n.js | A:extractPageContent,truncateContextText,setMaxContextLen,markdownToHtml,markdownToPlainText,escapeHtml | S:截断长度默认 15000，由 sidebar 从 storage 的 maxContextLen 调 setMaxContextLen 覆盖；extractPageContent 优先返回 window.__dpPageContextProvider（PDF 阅读页），无 article/main 时克隆 body 去脚本导航再取文本
 
 ===/<repository>/lib/===
 docx.LICENSE.txt[SG3T]: F:docx 库 MIT 许可证与版权声明 | R:- | A:- | S:随 lib/docx.bundle.min.js 分发，不得删除
 html2pdf.LICENSE.txt[SG3L]: F:html2pdf 打包内含 html2canvas、jsPDF 等组件的许可与版权声明 | R:code:lib/html2pdf.bundle.min.js | A:- | S:聚合多份许可证，升级库时需整体替换
+pdf.min.mjs[LG6T]: F:pdf.js 6.5.438 预构建 ESM 包：PDF 解析、页面 canvas 渲染与 TextLayer 文字层 API | R:code:lib/pdf.worker.min.mjs,code:pdf/viewer.js | A:getDocument,GlobalWorkerOptions,TextLayer | S:不得手改，按 pdfjs-dist 同版本整体替换；workerSrc 必须指向 web_accessible 的 lib/pdf.worker.min.mjs，写错则解析失败
+pdfjs.LICENSE.txt[SG3S]: F:pdf.js 的 Apache-2.0 许可证全文，随 lib/pdf.min.mjs 分发 | R:code:lib/pdf.min.mjs | A:- | S:Apache-2.0 要求保留版权与许可声明，升级 pdfjs-dist 时须一并替换，不得删除
 sweetalert2.LICENSE.txt[SG3T]: F:SweetAlert2 MIT 许可证与版权声明 | R:code:lib/sweetalert2.all.min.js | A:- | S:随库分发，不得删除
 
 ===/<repository>/options/===
 options.css[CU7L]: F:选项页样式：浅/深色主题、分组侧栏、手风琴动作列表、滑块与站点规则编辑区 | R:code:options/options.html | A:- | S:暗色由 body 或 class 切换，与面板 content.css 各自独立
-options.html[EU7M]: F:选项页结构：连接/使用/外观/站点访问/关于分组，l10n- 前缀 id 由脚本按 key 填充文案 | R:code:options/options.js,code:options/options.css | A:options-panel,apiProvider,apiKey,webLoginBtn | S:id 去掉 l10n- 前缀即翻译 key；改 id 需同步 options.js 与 i18n
-options.js[AU9L]: F:选项页逻辑：提供商与端点联动、API Key 与网页版登录检测、模型列表、快捷动作增删拖排、参数滑块、站点黑名单与自动保存 | R:code:js/providers.js,code:options/options.html,code:js/site-filter.js | A:loadSavedData,autoSave,render,updateApiUI,checkWebLogin | S:API Key 只写 storage.local；用户文本一律 value/textContent 防 XSS；快捷动作按数组下标定位
+options.html[EU7L]: F:选项页结构：连接（网页版登录、深度思考/联网开关）、请求参数、外观、站点访问（黑名单 + PDF 接管）、快捷动作与关于 | R:code:options/options.js,code:options/options.css | A:options-panel,webLoginBtn,pdf-viewer-toggle,actions-container | S:id 去掉 l10n- 前缀即翻译 key，改 id 需同步 options.js 与 i18n；api-endpoint-group 等收费 provider 区块仅 display:none，脚本仍按 id 读写，勿删
+options.js[AU9L]: F:选项页逻辑：可见 provider 渲染与旧配置回落、网页版登录探测与登录小窗、快捷动作手风琴与拖排、参数滑块、站点黑名单与自动保存 | R:code:js/providers.js,code:options/options.html,code:background/background.js,code:js/site-filter.js | A:loadSavedData,autoSave,updateApiUI,refreshWebLoginState,render | S:autoSave 固定写 apiProvider=deepseek-web 且只覆盖可见字段，避免把隐藏字段清空；API Key 只进 storage.local；用户文本一律 value/textContent 防 XSS
 
 ===/<repository>/scripts/===
 bump-version.mjs[XV5T]: F:同步更新 manifest.json 与 package.json 的 version，并校验 x.y.z 格式 | R:code:manifest.json,code:package.json,code:docs/RELEASING.md | A:- | S:只改两处 version，manifest 用 4 空格、package 用 2 空格缩进
 check-i18n.mjs[XQ6S]: F:i18n 校验：10 语言文件存在且合法、key 集合与占位符一致、无空值、代码 t() 引用与 manifest 消息键齐全 | R:code:i18n-data/zh_CN.json,code:js/i18n.js,code:manifest.json | A:- | S:以 zh_CN 为基准比对；缺失、占位符错位、空值均判失败并计入退出码
 migrate-i18n.mjs[XV4S]: F:一次性迁移脚本：从 js/i18n.js 提取旧 TRANSLATIONS，生成 10 个语言的 Chrome messages.json | R:code:js/i18n.js,code:scripts/check-i18n.mjs | A:- | S:输出写 _locales/<lang>/messages.json，仅一次性使用，不是构建步骤
+
+===/<repository>/pdf/===
+viewer.css[CU7S]: F:内置阅读页样式：sticky 工具栏、页面卡片与画布、加载/错误状态，以及 pdf.js 文字层的最小可用实现 | R:code:pdf/viewer.html,code:content/content.css | A:dpv-toolbar,dpv-pages,textLayer | S:textLayer 依赖 --scale-round-x/y 与 --total-scale-factor，缺一则文字与 canvas 错位、无法选中
+viewer.html[EU7T]: F:内置 PDF 阅读页骨架：工具栏（文件名、页码、缩放、原生打开）、状态行与页面容器，按序加载聊天面板脚本 | R:code:pdf/viewer.js,code:pdf/viewer.css,code:content/sidebar.js | A:dpv-toolbar,dpv-pages,dpv-status | S:普通 script 顺序必须与 manifest content_scripts 一致，漏一个则 createButton/t 未定义；viewer.js 必须最后以 module 加载
+viewer.js[DU8L]: F:内置 PDF 阅读页逻辑：按 ?file= 抓原始字节交给 pdf.js，IntersectionObserver 逐页渲染 canvas + 文字层，并把全文注入页面上下文 provider | R:code:lib/pdf.min.mjs,code:pdf/viewer.html,code:content/sidebar.js,code:js/utils.js | A:pageContextProvider,openPdf,layout,renderPage,zoomTo,extractText | S:不能用 URLSearchParams 解析 file=，原始 URL 的 ? 与 & 会被拆开；PDF 字节在页面侧匿名抓取，仅 401/403 才带 cookie 重试；文字抽取最多等 1.5s 先给部分结果
