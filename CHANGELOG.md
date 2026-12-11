@@ -5,6 +5,12 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## [1.23.1] - 2026-12-11
+
+### 🐛 修复
+
+- 设置页侧栏「API」标签改为「模型」，与其中的网页版登录、深度思考、联网搜索、请求参数等内容对齐（10 种语言同步）
+
 ## [1.23.0] - 2026-12-10
 
 ### ✨ 新功能
